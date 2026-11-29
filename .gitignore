@@ -86,3 +86,6 @@ public/recitation/r2-upload-progress.json
 /public/translations-pinned/
 /public/umdat-al-ahkam/
 /public/bukhari-isnad-word-pool.json
+
+# Static asset build folder (copied from R2 by scripts/sync-site.sh deploy)
+/.site-build/

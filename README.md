@@ -57,7 +57,10 @@ Cross-references are **machine-suggested** and carry sunnah.com's own numbering.
 
 ## Hosting (Cloudflare)
 
-- **Site + data:** served by the `hadithaudio` Worker (`worker/`, `wrangler.jsonc`) from R2 bucket `hadith-audio`, prefix `hadithaudio/site/`. Collection JSON, gloss pools, translations and recitation timings live **only in R2**, not in git; use `sh scripts/sync-site.sh pull|push`.
+- **Site + data:** the source of truth is R2 bucket `hadith-audio`, prefix `hadithaudio/site/` (collection JSON, gloss pools, translations and recitation timings live **only in R2**, not in git). The live site is served as **Workers static assets** built from that R2 copy: free, unlimited, and not counted toward the Workers 100k/day limit.
+  - **Updating the site takes two steps:** `sh scripts/sync-site.sh push` (upload to R2), then `sh scripts/sync-site.sh deploy` (copy R2 into `.site-build/` and redeploy). **Without the deploy step, visitors keep seeing the old files.**
+  - Audio (`.mp3`, `.m4a`, `.ogg`) is not in the static assets; it stays in R2 behind the Worker, because static assets cannot answer range (seek) requests.
+- **API keys:** developers request a key at `hadith.to/api-key`; the owner approves it at `hadith.to/admin/keys` (user `admin`, password = Worker secret `ADMIN_PASSWORD`). Keyed calls use `api.hadith.to/k/{key}/v1/...`. Keyless `/v1/hadith/*`, `/v1/audio/*` and `/v1/collections` are limited by a Cloudflare rate-limiting rule (2 requests per 10 s per IP), so scrapers are blocked before they reach the Worker. Keys live in D1 table `api_keys` (`migrations/0002_api_keys.sql`).
 - **Media:** `cdn.hadith.to` → Worker → R2 `hadith-to/` (audio + timings backup), `bukhari-urdu/`, `muslim-urdu/`; Darimi in `hadithaudio/darimi/` (.m4a); Arabic-book recordings in `hadithaudio/arabic-book/`.
 - **API:** `api.hadith.to/v1` → `worker/api.js`, reading `hadith-to/records/`.
 

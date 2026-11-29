@@ -4,6 +4,15 @@
   "compatibility_date": "2026-11-01",
   "account_id": "8e10c3ab6350f3d98952f490bc32da31",
   "workers_dev": true,
+  // Website files (HTML, JS, CSS, JSON) are served as static assets: free, unlimited, and they do not
+  // count toward the Workers 100k/day limit. Build the folder from R2 first: sh scripts/sync-site.sh deploy
+  // Audio stays in R2 behind the Worker, because static assets cannot answer range (seek) requests.
+  "assets": {
+    "directory": "./.site-build",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+    "run_worker_first": ["/v1", "/v1/*", "/k/*", "/api-key", "/api-key/*", "/admin/*", "/api/*", "/h/*"]
+  },
   "d1_databases": [{ "binding": "REPORTS", "database_name": "hadith-reports", "database_id": "3c7dbcb3-8d0e-4df0-9e6d-590d321bdfcc", "migrations_dir": "migrations" }],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "hadith-audio" }]
 }
