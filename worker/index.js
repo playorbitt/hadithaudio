@@ -1,6 +1,8 @@
 import { handleApi } from './api.js';
 import { handleReports } from './reports.js';
-import { checkKey, keyError, handleKeyPages, handleAdmin } from './keys.js';
+import { checkKey, keyError, handleKeyPages } from './keys.js';
+import { handleAdmin } from './admin.js';
+import { applyToTokens, correctionsFor } from './corrections.js';
 // Cloudflare Worker: serves the site from R2 and ports the Vercel bits
 // (/api/arabic-book-audio, now from R2, /h/:collection/:id redirects).
 const AUDIO = {
@@ -98,6 +100,20 @@ function cdnKey(path) {
   return null;
 }
 
+// Timing files with corrections are rebuilt here; all others are served straight from R2.
+async function correctedTimings(request, env, key) {
+  const m = key.match(/^hadith-to\/timings\/([a-z0-9-]+)\/(\d+)\.json$/);
+  if (!m || request.method !== 'GET') return null;
+  const rows = await correctionsFor(env, m[1], Number(m[2]), 'timings');
+  if (!rows.length) return null;
+  const obj = await env.MEDIA.get(key);
+  if (!obj) return null;
+  const data = await obj.json();
+  return new Response(JSON.stringify({ ...data, tokens: applyToTokens(data.tokens, rows) }), {
+    headers: { 'content-type': TYPES.json, 'cache-control': 'public, max-age=60' },
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -107,7 +123,9 @@ export default {
       const r = await handleKeyPages(request, env, url);
       if (r) return r;
     }
-    if (url.pathname === '/admin/keys') return handleAdmin(request, env, url);
+    if ((url.pathname === '/admin' || url.pathname.startsWith('/admin/')) && !['api.hadith.to', 'cdn.hadith.to', 'www.hadith.to'].includes(url.hostname)) {
+      return handleAdmin(request, env, url);
+    }
     const km = url.pathname.match(/^\/k\/([^/]+)(\/v1(?:\/.*)?)$/);
     if (km && (url.hostname === 'api.hadith.to' || url.hostname.endsWith('.workers.dev'))) {
       if (request.method === 'OPTIONS') return handleApi(request, env, url);
@@ -128,7 +146,8 @@ export default {
     }
     if (url.hostname === 'cdn.hadith.to') {
       const key = cdnKey(url.pathname);
-      const res = key ? await serveKey(request, env, key, url.pathname) : new Response('Not found', { status: 404 });
+      const res = (key && await correctedTimings(request, env, key))
+        || (key ? await serveKey(request, env, key, url.pathname) : new Response('Not found', { status: 404 }));
       res.headers.set('access-control-allow-origin', '*');
       return res;
     }

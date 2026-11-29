@@ -1,5 +1,6 @@
 // api.hadith.to/v1 — read-only Hadith API, rebuilt on the hadith.to backup in R2
 // (hadith-audio/hadith-to/records/<collection>/<record>.json, manifest/collections.json).
+import { correctRecord } from './corrections.js';
 import { DOCS_HTML } from './docs.js';
 import { hasUrdu, urduMedia } from './urdu.js';
 
@@ -92,14 +93,29 @@ export async function handleApi(request, env, url) {
       await collections(env);
       return json({ status: 'ok', version: VERSION }, 200, 'no-store');
     }
+    // Whole-collection downloads, built by scripts/build-bulk.py.
+    if (endpoint === 'bulk' && !args.length) {
+      const obj = await env.MEDIA.get('hadithaudio/bulk/manifest.json');
+      return obj ? json(await obj.json()) : error(404, 'bulk_not_ready', 'Bulk downloads are not available yet.');
+    }
+    if (endpoint === 'bulk' && args.length === 1 && /^[a-z0-9-]+\.jsonl\.gz$/.test(args[0])) {
+      const key = `hadithaudio/bulk/${args[0]}`;
+      const obj = request.method === 'HEAD' ? await env.MEDIA.head(key) : await env.MEDIA.get(key);
+      if (!obj) return error(404, 'bulk_not_found', 'Unknown bulk file. See /v1/bulk.');
+      return new Response(obj.body ?? null, { headers: {
+        'content-type': 'application/gzip', 'content-length': String(obj.size), etag: obj.httpEtag,
+        'content-disposition': `attachment; filename="${args[0]}"`, 'cache-control': 'public, max-age=86400', ...CORS,
+      } });
+    }
     if (endpoint === 'collections' && !args.length) {
       return json({ collections: await collections(env) });
     }
     if ((endpoint === 'hadith' || endpoint === 'audio') && args.length === 2) {
       const p = await parse(env, args);
       if (p.err) return p.err;
-      const raw = await loadRecord(env, p.collection, p.record);
-      if (!raw) return error(404, 'record_not_found', 'Record is outside this collection.');
+      const stored = await loadRecord(env, p.collection, p.record);
+      if (!stored) return error(404, 'record_not_found', 'Record is outside this collection.');
+      const raw = endpoint === 'hadith' ? await correctRecord(env, stored, p.collection, p.record) : stored;
       const includeTimings = url.searchParams.get('include') === 'timings';
       // Urdu recitation (Bukhari, Muslim) sits next to the Arabic media; the
       // existing Arabic fields are unchanged so older clients keep working.

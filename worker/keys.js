@@ -4,21 +4,20 @@
 // D1 table: api_keys (see schema.sql). Admin page is protected by the ADMIN_PASSWORD secret.
 
 const KEY_TTL = 60e3;          // remember a key's status for 60 s per worker instance
-const FLUSH_EVERY = 25;        // write usage counts to D1 every 25 requests per key
+const DEFAULT_DAILY_LIMIT = 10000;   // new keys; change per key at /admin/keys
 const SIGNUPS_PER_DAY = 3;     // per IP
 
-const keyCache = new Map();    // key -> { status, t }
-const usage = new Map();       // key -> pending request count
+const keyCache = new Map();    // key -> { id, status, limit, t, overDay }
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const jsonRes = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" }
 });
-const htmlRes = (html, status = 200, extra = {}) => new Response(html, {
+export const htmlRes = (html, status = 200, extra = {}) => new Response(html, {
   status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...extra }
 });
-const now = () => new Date().toISOString();
-const cut = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+export const now = () => new Date().toISOString();
+export const cut = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 
 async function ipHash(request) {
   const ip = request.headers.get("cf-connecting-ip") || "";
@@ -35,28 +34,36 @@ export async function checkKey(env, ctx, key) {
   if (!/^hk_[0-9a-f]{40}$/.test(key)) return "invalid";
   let c = keyCache.get(key);
   if (!c || Date.now() - c.t > KEY_TTL) {
-    const row = await env.REPORTS.prepare("SELECT status FROM api_keys WHERE key = ?").bind(key).first();
-    c = { status: row ? row.status : "invalid", t: Date.now() };
+    const row = await env.REPORTS.prepare("SELECT id, status, daily_limit FROM api_keys WHERE key = ?").bind(key).first();
+    c = { id: row?.id, status: row ? row.status : "invalid", limit: row?.daily_limit ?? null, t: Date.now() };
     keyCache.set(key, c);
     if (keyCache.size > 500) keyCache.delete(keyCache.keys().next().value);
   }
-  if (c.status === "approved") {
-    const n = (usage.get(key) || 0) + 1;
-    if (n >= FLUSH_EVERY) {
-      usage.delete(key);
-      ctx.waitUntil(env.REPORTS.prepare("UPDATE api_keys SET requests = requests + ?, last_used = ? WHERE key = ?").bind(n, now(), key).run().catch(() => {}));
-    } else usage.set(key, n);
+  if (c.status !== "approved") return c.status;
+  const day = now().slice(0, 10);
+  if (c.overDay === day) return "over_limit";      // already over: no more database writes
+  const count = env.REPORTS.prepare(
+    "INSERT INTO key_usage (key_id, day, requests) VALUES (?, ?, 1) ON CONFLICT (key_id, day) DO UPDATE SET requests = requests + 1 RETURNING requests"
+  ).bind(c.id, day);
+  if (c.limit === null) {                          // unlimited: count without delaying the response
+    ctx.waitUntil(count.first().catch(() => {}));
+    return "approved";
   }
-  return c.status;
+  try {
+    const row = await count.first();
+    if (row.requests > c.limit) { c.overDay = day; return "over_limit"; }
+  } catch { /* usage counting must not take the API down */ }
+  return "approved";
 }
 export function keyError(status) {
   const msg = {
     pending: "This API key is waiting for approval. Check its status at https://hadith.to/api-key/status",
     rejected: "This API key was not approved.",
     blocked: "This API key has been blocked.",
+    over_limit: "This API key has reached its daily limit. It resets at 00:00 UTC. Full downloads: https://api.hadith.to/v1/bulk",
     invalid: "Unknown API key. Request one at https://hadith.to/api-key"
   }[status] || "Unknown API key.";
-  return jsonRes({ error: { code: `key_${status}`, message: msg } }, status === "invalid" ? 401 : 403);
+  return jsonRes({ error: { code: `key_${status}`, message: msg } }, status === "invalid" ? 401 : status === "over_limit" ? 429 : 403);
 }
 
 // ---- public pages: /api-key (form + signup), /api-key/status ----
@@ -64,17 +71,17 @@ const PAGE_CSS = `:root{--bg:#f7f1e4;--fg:#1e1b16;--mute:#6b604f;--line:#e2d8c4;
 @media(prefers-color-scheme:dark){:root{--bg:#16140f;--fg:#eee6d6;--mute:#a89b85;--line:#3a3428;--card:#201d16;--acc:#5cbf8a;--bad:#e77}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
 main{max-width:640px;margin:0 auto;padding:32px 16px 60px}a{color:var(--acc)}
-label{display:block;margin:14px 0 4px;font-weight:600}input,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
+label{display:block;margin:14px 0 4px;font-weight:600}input,textarea,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
 button{margin-top:18px;padding:9px 18px;border:0;border-radius:8px;background:var(--acc);color:#fff;font:inherit;cursor:pointer}
 .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0;overflow-wrap:anywhere}
 code{font-family:ui-monospace,Consolas,monospace;font-size:14px}.mute{color:var(--mute)}.bad{color:var(--bad)}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .wrap{overflow-x:auto}.st{font-weight:700}.st.approved{color:var(--acc)}.st.rejected,.st.blocked{color:var(--bad)}
 td form{display:inline}td button{margin:2px 4px 2px 0;padding:4px 10px;font-size:13px}button.no{background:var(--bad)}`;
-const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${PAGE_CSS}</style></head><body><main>${body}</main></body></html>`;
+export const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${PAGE_CSS}</style></head><body><main>${body}</main></body></html>`;
 
 const FORM = (err = "") => page("Hadith API key", `<h1>Request a Hadith API key</h1>
-<p class="mute">Without a key the API is limited to a few requests every 10 seconds. With an approved key there is no such limit. Keys are reviewed by hand.</p>
+<p class="mute">Without a key the API is limited to a few requests every 10 seconds. An approved key removes that limit and allows ${DEFAULT_DAILY_LIMIT.toLocaleString("en")} requests a day; ask below if you need more. For the whole dataset, use the <a href="https://api.hadith.to/v1/bulk">bulk download</a>. Keys are reviewed by hand.</p>
 ${err ? `<p class="bad">${esc(err)}</p>` : ""}
 <form method="post" action="/api-key">
 <label for="n">Your name</label><input id="n" name="name" required maxlength="100">
@@ -101,8 +108,8 @@ export async function handleKeyPages(request, env, url) {
     const n = await env.REPORTS.prepare("SELECT COUNT(*) AS n FROM api_keys WHERE ip_hash = ? AND created_at > ?").bind(ih, now().slice(0, 10)).first();
     if (n && n.n >= SIGNUPS_PER_DAY) return htmlRes(FORM("Too many requests from your network today. Please try tomorrow."), 429);
     const key = newKey();
-    await env.REPORTS.prepare("INSERT INTO api_keys (id, key, name, email, app, purpose, status, created_at, ip_hash, country) VALUES (?,?,?,?,?,?,?,?,?,?)")
-      .bind(crypto.randomUUID(), key, name, email, app, purpose, "pending", now(), ih, String(request.cf?.country || "").slice(0, 8)).run();
+    await env.REPORTS.prepare("INSERT INTO api_keys (id, key, name, email, app, purpose, status, created_at, ip_hash, country, daily_limit) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+      .bind(crypto.randomUUID(), key, name, email, app, purpose, "pending", now(), ih, String(request.cf?.country || "").slice(0, 8), DEFAULT_DAILY_LIMIT).run();
     return htmlRes(page("Key requested", `<h1>Request received</h1>
 <p>Your key is below. It will start working <b>after it is approved</b>. Save it now; it is not shown again.</p>
 <div class="box"><code>${key}</code></div>${USAGE(key)}
@@ -112,9 +119,9 @@ export async function handleKeyPages(request, env, url) {
     const key = cut(url.searchParams.get("key"), 60);
     let body = `<h1>API key status</h1><form method="get" action="/api-key/status"><label for="k">Your key</label><input id="k" name="key" value="${esc(key)}" required><button>Check</button></form>`;
     if (key) {
-      const row = /^hk_[0-9a-f]{40}$/.test(key) ? await env.REPORTS.prepare("SELECT status, app, requests FROM api_keys WHERE key = ?").bind(key).first() : null;
+      const row = /^hk_[0-9a-f]{40}$/.test(key) ? await env.REPORTS.prepare("SELECT status, app, daily_limit, requests + COALESCE((SELECT SUM(requests) FROM key_usage WHERE key_id = api_keys.id), 0) AS requests FROM api_keys WHERE key = ?").bind(key).first() : null;
       body += row
-        ? `<div class="box">App: ${esc(row.app)}<br>Status: <span class="st ${esc(row.status)}">${esc(row.status)}</span>${row.status === "approved" ? `<br>Requests so far: ${row.requests}` : ""}</div>${row.status === "approved" ? USAGE(key) : ""}`
+        ? `<div class="box">App: ${esc(row.app)}<br>Status: <span class="st ${esc(row.status)}">${esc(row.status)}</span>${row.status === "approved" ? `<br>Requests so far: ${row.requests}<br>Daily limit: ${row.daily_limit ?? "none"}` : ""}</div>${row.status === "approved" ? USAGE(key) : ""}`
         : `<p class="bad">Unknown key.</p>`;
     }
     return htmlRes(page("API key status", body));
@@ -122,8 +129,8 @@ export async function handleKeyPages(request, env, url) {
   return null;
 }
 
-// ---- admin: /admin/keys (Basic auth, user "admin", password = ADMIN_PASSWORD secret) ----
-function authed(request, env) {
+// ---- admin (routing, login and cross-site checks are in admin.js) ----
+export function authed(request, env) {
   if (!env.ADMIN_PASSWORD) return false;
   const h = request.headers.get("authorization") || "";
   if (!h.startsWith("Basic ")) return false;
@@ -134,28 +141,43 @@ function authed(request, env) {
   let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i];
   return d === 0;
 }
-export async function handleAdmin(request, env, url) {
-  if (!env.ADMIN_PASSWORD) return htmlRes(page("Admin", "<p>Admin password is not set.</p>"), 503);
-  if (!authed(request, env)) return new Response("Login required", { status: 401, headers: { "www-authenticate": 'Basic realm="hadith admin"', "cache-control": "no-store" } });
-  if (request.method === "POST") {
-    const f = await request.formData().catch(() => null);
-    const id = cut(f?.get("id"), 60), act = cut(f?.get("act"), 20);
+export async function handleKeyAdmin(env, url, f, nav) {
+  if (f) {
+    const id = cut(f.get("id"), 60), act = cut(f.get("act"), 20);
+    const row = await env.REPORTS.prepare("SELECT key, status, daily_limit FROM api_keys WHERE id = ?").bind(id).first();
     const to = { approve: "approved", reject: "rejected", block: "blocked", pending: "pending" }[act];
-    if (id && to) {
-      const row = await env.REPORTS.prepare("SELECT key FROM api_keys WHERE id = ?").bind(id).first();
-      await env.REPORTS.prepare("UPDATE api_keys SET status = ?, decided_at = ? WHERE id = ?").bind(to, now(), id).run();
-      if (row) keyCache.delete(row.key);
+    const log = (detail) => env.REPORTS.prepare("INSERT INTO audit_log (at, action, target, detail) VALUES (?,?,?,?)")
+      .bind(now(), `key.${act}`, id, JSON.stringify(detail));
+    if (row && to) {
+      await env.REPORTS.batch([
+        env.REPORTS.prepare("UPDATE api_keys SET status = ?, decided_at = ? WHERE id = ?").bind(to, now(), id),
+        log({ from: row.status, to })
+      ]);
+    } else if (row && act === "limit") {
+      const v = cut(f.get("limit"), 9);
+      if (v !== "" && !/^[1-9]\d*$/.test(v)) return htmlRes(page("API keys admin", `${nav}<p class="bad">The limit must be a whole number, or empty for unlimited.</p>`), 400);
+      const limit = v === "" ? null : Number(v);
+      await env.REPORTS.batch([
+        env.REPORTS.prepare("UPDATE api_keys SET daily_limit = ? WHERE id = ?").bind(limit, id),
+        log({ from: row.daily_limit, to: limit })
+      ]);
     }
-    return Response.redirect(url.origin + "/admin/keys", 303);
+    if (row) keyCache.delete(row.key);
+    return new Response(null, { status: 303, headers: { location: url.origin + "/admin/keys" } });
   }
-  const { results } = await env.REPORTS.prepare("SELECT * FROM api_keys ORDER BY (status = 'pending') DESC, created_at DESC LIMIT 500").all();
+  const { results } = await env.REPORTS.prepare(`SELECT k.*,
+      k.requests + COALESCE((SELECT SUM(requests) FROM key_usage WHERE key_id = k.id), 0) AS total,
+      COALESCE((SELECT requests FROM key_usage WHERE key_id = k.id AND day = ?), 0) AS today,
+      (SELECT MAX(day) FROM key_usage WHERE key_id = k.id) AS last_day
+    FROM api_keys k ORDER BY (k.status = 'pending') DESC, k.created_at DESC LIMIT 500`).bind(now().slice(0, 10)).all();
   const btn = (id, act, label, cls = "") => `<form method="post"><input type="hidden" name="id" value="${esc(id)}"><input type="hidden" name="act" value="${act}"><button class="${cls}">${label}</button></form>`;
   const rows = results.map((r) => `<tr><td><span class="st ${esc(r.status)}">${esc(r.status)}</span><br><span class="mute">${esc(r.created_at.slice(0, 16).replace("T", " "))}</span></td>
 <td><b>${esc(r.name)}</b><br>${esc(r.email)}<br><span class="mute">${esc(r.country)}</span></td>
 <td>${esc(r.app)}<br><span class="mute">${esc(r.purpose)}</span></td>
-<td>${r.requests}<br><span class="mute">${esc((r.last_used || "").slice(0, 16).replace("T", " "))}</span></td>
+<td>${r.today} today<br>${r.total} total<br><span class="mute">${esc(r.last_day || (r.last_used || "").slice(0, 10))}</span>
+<form method="post"><input type="hidden" name="id" value="${esc(r.id)}"><input type="hidden" name="act" value="limit"><input name="limit" inputmode="numeric" value="${esc(r.daily_limit)}" placeholder="unlimited" aria-label="Daily limit"><button>Set limit</button></form></td>
 <td>${r.status !== "approved" ? btn(r.id, "approve", "Approve") : ""}${r.status === "pending" ? btn(r.id, "reject", "Reject", "no") : ""}${r.status === "approved" ? btn(r.id, "block", "Block", "no") : ""}</td></tr>`).join("");
   const pending = results.filter((r) => r.status === "pending").length;
-  return htmlRes(page("API keys admin", `<h1>API keys</h1><p class="mute">${results.length} keys, ${pending} waiting for approval.</p>
+  return htmlRes(page("API keys admin", `${nav}<h1>API keys</h1><p class="mute">${results.length} keys, ${pending} waiting for approval.</p>
 <div class="wrap"><table><tr><th>Status</th><th>Who</th><th>App and use</th><th>Requests</th><th></th></tr>${rows || '<tr><td colspan="5" class="mute">No requests yet.</td></tr>'}</table></div>`));
 }
