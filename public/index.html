@@ -951,7 +951,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
   <section class="methodology" id="methodology" aria-labelledby="methodology-title">
     <h2 id="methodology-title">Methodology</h2>
     <p><strong>Human qārī audio.</strong> Where a major collection has synced playback (Bukhari, Muslim, Abi Dawud, and others as alignment lands), the voice is a real opensource / internet recitation. Words are timestamped to the Arabic text — including HUSX tokens where that corpus is used.</p>
-    <p><strong>Urdu audio.</strong> Sahih al-Bukhari and Sahih Muslim, and many hadith in Sunan Ibn Majah, Sunan Abi Dawud and Sunan an-Nasa'i, can also be heard in Urdu, with each word highlighted as it is read. Switch with the Urdu mode button in the reader.</p>
+    <p><strong>Urdu audio.</strong> Sahih al-Bukhari and Sahih Muslim, and many hadith in Sunan Ibn Majah, Sunan Abi Dawud and Sunan an-Nasa'i, can also be heard in Urdu, with each word highlighted as it is read. Most of Sunan al-Darimi and many hadith in Jami at-Tirmidhi have Urdu audio, mostly without highlighting. Switch with the Urdu mode button in the reader.</p>
     <p><strong>Forty-hadith audio.</strong> An-Nawawi’s Forty now uses a human Arabic recitation with synchronized full-text playback. The Forty Hadith Qudsi and Shah Waliullah’s Forty currently use synthetic audio with word timings.</p>
   </section>
   <footer class="site-footer">
@@ -3071,9 +3071,9 @@ async function openForty(col, n, navToken = currentNavToken){
 
 let bukhariLanguage = store.get("bukhariLanguage","ar");
 let muslimLanguage = store.get("muslimLanguage","ar");
-const urduBooks = new Set(["bukhari","muslim","ibnmajah","abudawud","nasai"]);
+const urduBooks = new Set(["bukhari","muslim","ibnmajah","abudawud","nasai","darimi","tirmidhi"]);
 const otherUrduLanguage = {};
-for (const slug of ["ibnmajah","abudawud","nasai"]) otherUrduLanguage[slug] = store.get(slug + "Language","ar");
+for (const slug of ["ibnmajah","abudawud","nasai","darimi","tirmidhi"]) otherUrduLanguage[slug] = store.get(slug + "Language","ar");
 function collectionUrduLanguage(slug){
   return slug === "bukhari" ? bukhariLanguage : slug === "muslim" ? muslimLanguage : otherUrduLanguage[slug] || "ar";
 }
@@ -3171,6 +3171,13 @@ document.getElementById("readerMatanToggle").addEventListener("click", () => {
   urduMatanToggle.dispatchEvent(new Event("change", {bubbles:true}));
   document.getElementById("readerMatanToggle").textContent = showUrduMatan ? "Hide extra Urdu text" : "Show extra Urdu text";
 });
+// Darimi has Urdu audio and text without word timings. If there is no Urdu text, the Arabic text stays on the page.
+async function darimiUrduAudio(n){
+  const [data,texts] = await Promise.all([jopt("darimi/urdu/rows.json"),jopt("darimi/urdu/text-" + Math.floor(Number(n)/100) + ".json")]);
+  const row = data?.rows?.[n];
+  return row ? {audio:new URL(row[0],data.audioBase).href,segmentStart:0,segmentEnd:row[1],
+    tokens:(texts?.[n] || "").split(/\s+/).filter(Boolean).map((text,i)=>({id:"ur-"+i,text}))} : null;
+}
 async function urduTiming(collection,book,n){
   const root = collection + "/urdu/";
   const compressed = collection === "muslim";
@@ -3232,7 +3239,7 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
   const urdu = urduBooks.has(slug) && collectionUrduLanguage(slug) === "ur";
   const [gloss, timing, officialTranslation, muslimReference] = await Promise.all([
     getGloss(slug, n),
-    urdu ? urduTiming(slug,bookMeta.book,n) : slug === "ibn-khuzaymah" && h.recitation
+    urdu && slug === "darimi" ? darimiUrduAudio(n) : urdu ? urduTiming(slug,bookMeta.book,n) : slug === "ibn-khuzaymah" && h.recitation
       ? {audio:h.recitation[0],segmentStart:Number(h.recitation[1]),segmentEnd:Number(h.recitation[2]),tokens:khuzaymahDisplayTokens(h.tokens, reportWords)}
       : (slug === "umdat-al-ahkam" || slug === "al-ilmam" || (slug === "bulugh-al-maram" || slug === "al-lulu-wal-marjan" || slug === "al-muntaqa-ibn-al-jarud" || slug === "al-adab-al-mufrad"))
       ? (h.src?.f && Array.isArray(h.tokens) ? {
@@ -3244,6 +3251,7 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
     slug === "muslim" ? muslimReferenceFor(n) : null,
   ]);
   if (!isCurrentNavigation(navToken)) return false;
+  const urduAudioOnly = urdu && slug === "darimi" && !timing?.tokens?.length;
   const isnadPool = timing && slug === "bukhari" ? await getBukhariIsnadPool() : null;
   const hasSyncedAudio = Boolean(timing);
   const playbackTokens = effectiveTimingTokens(timing);
@@ -3342,7 +3350,7 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
   par.className = "parallel single"; // Muwatta has no sentence translation sidecar
   const arCol = document.createElement("div"); arCol.className = "ar-col";
   arCol.innerHTML = `<div class="col-label" style="text-align:right">العربية</div>`;
-  const tokens = urdu ? (timing?.tokens || (officialTranslation.ur || "").split(/\s+/).filter(Boolean).map(text=>({text}))) : writtenBookTokens || (slug === "ibn-khuzaymah" ? (timing?.tokens || h.tokens) : hasSyncedAudio
+  const tokens = urduAudioOnly ? h.tokens.map(({id,text})=>({id,text})) : urdu ? (timing?.tokens || (officialTranslation.ur || "").split(/\s+/).filter(Boolean).map(text=>({text}))) : writtenBookTokens || (slug === "ibn-khuzaymah" ? (timing?.tokens || h.tokens) : hasSyncedAudio
     ? effectiveTimingTokens(timing).map((t, i) => ({
         id: t.id || `uh:token:${slug}.${String(n).padStart(4, "0")}:asr:${String(i + 1).padStart(4, "0")}`,
         text: t.text,
@@ -3364,10 +3372,11 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
       }).filter(([, value]) => value)),
     },
   } : gloss;
-  const { arDiv, spans } = buildArabic(tokens, urdu ? null : syncedGloss, hasSyncedAudio, urdu ? "ur" : "ar");
-  if (urdu && timing) applyUrduMatan(tokens,spans);
+  const { arDiv, spans } = buildArabic(tokens, urdu ? null : syncedGloss, hasSyncedAudio && !urduAudioOnly, urdu && !urduAudioOnly ? "ur" : "ar");
+  if (urduAudioOnly) { /* Arabic text, no word timings */ }
+  else if (urdu && timing && tokens.some(t=>Number.isFinite(t.start))) applyUrduMatan(tokens,spans);
   else if (urdu) for (const span of spans) span?.classList.remove("urdu-unspoken");
-  if (urdu) arCol.firstElementChild.textContent = "اردو";
+  if (urdu) arCol.firstElementChild.textContent = urduAudioOnly ? (timing ? "العربية · اردو آڈیو" : "العربية") : "اردو";
   if (hasSyncedAudio) {
     activeSpans = spans;
   }
@@ -3403,7 +3412,7 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
     try { await navigator.clipboard.writeText(url); copy.textContent = "Copied"; setTimeout(() => copy.textContent = "Copy link", 1200); }
     catch { prompt("Copy link:", url); }
   };
-  if (slug === "darimi" || slug === "al-ilmam" || (slug === "bulugh-al-maram" || slug === "al-lulu-wal-marjan" || slug === "al-muntaqa-ibn-al-jarud" || slug === "al-adab-al-mufrad")) {
+  if ((slug === "darimi" && !urdu) || slug === "al-ilmam" || (slug === "bulugh-al-maram" || slug === "al-lulu-wal-marjan" || slug === "al-muntaqa-ibn-al-jarud" || slug === "al-adab-al-mufrad")) {
     const source = document.createElement("div");
     source.className = "refrow";
     const url = slug === "al-ilmam" ? "https://rawy.net/book/12105" : slug === "al-lulu-wal-marjan" ? "https://archive.org/details/al-lulu-wal-marjan-audio" : slug === "al-adab-al-mufrad" ? "https://archive.org/details/al-adab-al-mufrad-audio" : slug === "al-muntaqa-ibn-al-jarud" ? "https://archive.org/details/al-muntaqa-ibn-al-jarud-audio" : slug === "bulugh-al-maram" ? "https://rawy.net/book/17561" : "https://rawy.net/library";
