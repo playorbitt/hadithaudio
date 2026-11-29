@@ -279,6 +279,7 @@
   .arabic-classics .library-intro { color:var(--faint); font-size:.78rem; line-height:1.65; margin:0 0 .8rem; max-width:36rem; }
   .arabic-classics .shelf { margin-top:0; }
   .arabic-classics .shelf a { width:100%; }
+  .arabic-classics .jami-shelf a:first-child { border-top:0; }
   .methodology {
     margin:2.75rem 0 0; padding-top:1.75rem; border-top:1px solid var(--rule);
   }
@@ -943,11 +944,14 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
       <a href="/arabic-book.html?book=aqidah-tahawiyyah" class="library-book"><div><div class="en">Al-ʿAqīdah al-Ṭaḥāwiyyah</div><div class="meta">Arabic text · word-level sync</div></div><div class="side"><div class="ar" lang="ar" dir="rtl">العقيدة الطحاوية</div></div></a>
       <a href="/arabic-book.html?book=alfiyyah-ibn-malik" class="library-book"><div><div class="en">Alfiyyat Ibn Mālik</div><div class="meta">Arabic text · word-level sync</div></div><div class="side"><div class="ar" lang="ar" dir="rtl">ألفية ابن مالك</div></div></a>
     </div>
+    <div class="shelf jami-shelf">
+      <a href="/jami/" class="library-book"><div><div class="en">Jawāmiʿ al-Kalim</div><div class="meta">Sahih al-Bukhari in one line each · English &amp; Urdu</div></div><div class="side"><div class="ar" lang="ar" dir="rtl">جوامع الكلم</div></div></a>
+    </div>
   </section>
   <section class="methodology" id="methodology" aria-labelledby="methodology-title">
     <h2 id="methodology-title">Methodology</h2>
     <p><strong>Human qārī audio.</strong> Where a major collection has synced playback (Bukhari, Muslim, Abi Dawud, and others as alignment lands), the voice is a real opensource / internet recitation. Words are timestamped to the Arabic text — including HUSX tokens where that corpus is used.</p>
-    <p><strong>Urdu audio.</strong> Sahih al-Bukhari and Sahih Muslim can also be heard in Urdu, with each word highlighted as it is read. Switch with the Urdu mode button in the reader.</p>
+    <p><strong>Urdu audio.</strong> Sahih al-Bukhari and Sahih Muslim, and many hadith in Sunan Ibn Majah and Sunan Abi Dawud, can also be heard in Urdu, with each word highlighted as it is read. Switch with the Urdu mode button in the reader.</p>
     <p><strong>Forty-hadith audio.</strong> An-Nawawi’s Forty now uses a human Arabic recitation with synchronized full-text playback. The Forty Hadith Qudsi and Shah Waliullah’s Forty currently use synthetic audio with word timings.</p>
   </section>
   <footer class="site-footer">
@@ -3067,8 +3071,11 @@ async function openForty(col, n, navToken = currentNavToken){
 
 let bukhariLanguage = store.get("bukhariLanguage","ar");
 let muslimLanguage = store.get("muslimLanguage","ar");
+const urduBooks = new Set(["bukhari","muslim","ibnmajah","abudawud"]);
+const otherUrduLanguage = {};
+for (const slug of ["ibnmajah","abudawud"]) otherUrduLanguage[slug] = store.get(slug + "Language","ar");
 function collectionUrduLanguage(slug){
-  return slug === "bukhari" ? bukhariLanguage : slug === "muslim" ? muslimLanguage : "ar";
+  return slug === "bukhari" ? bukhariLanguage : slug === "muslim" ? muslimLanguage : otherUrduLanguage[slug] || "ar";
 }
 let showUrduMatan = store.get("showUrduMatan",false);
 const urduMatanToggle = document.getElementById("urduMatanToggle");
@@ -3127,7 +3134,7 @@ function applyUrduMatan(tokens,spans){
   }
 }
 function updateLanguageMenu(slug){
-  const supported = slug === "bukhari" || slug === "muslim";
+  const supported = urduBooks.has(slug);
   const language = collectionUrduLanguage(slug);
   for (const id of ["readerLanguage","dockLanguage"]) {
     const button = document.getElementById(id);
@@ -3139,9 +3146,12 @@ function updateLanguageMenu(slug){
       if (slug === "bukhari") {
         bukhariLanguage = nextLanguage;
         store.set("bukhariLanguage",bukhariLanguage);
-      } else {
+      } else if (slug === "muslim") {
         muslimLanguage = nextLanguage;
         store.set("muslimLanguage",muslimLanguage);
+      } else {
+        otherUrduLanguage[slug] = nextLanguage;
+        store.set(slug + "Language",nextLanguage);
       }
       setReaderToolsOpen(false);
       dockMorePanel.classList.remove("open");
@@ -3219,7 +3229,7 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
   n = h.n;
 
   const reportWords = slug === "ibn-khuzaymah" && h.recitation ? await khuzaymahWords(n) : [];
-  const urdu = (slug === "bukhari" || slug === "muslim") && collectionUrduLanguage(slug) === "ur";
+  const urdu = urduBooks.has(slug) && collectionUrduLanguage(slug) === "ur";
   const [gloss, timing, officialTranslation, muslimReference] = await Promise.all([
     getGloss(slug, n),
     urdu ? urduTiming(slug,bookMeta.book,n) : slug === "ibn-khuzaymah" && h.recitation
@@ -3355,7 +3365,8 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
     },
   } : gloss;
   const { arDiv, spans } = buildArabic(tokens, urdu ? null : syncedGloss, hasSyncedAudio, urdu ? "ur" : "ar");
-  if (urdu) applyUrduMatan(tokens,spans);
+  if (urdu && timing) applyUrduMatan(tokens,spans);
+  else if (urdu) for (const span of spans) span?.classList.remove("urdu-unspoken");
   if (urdu) arCol.firstElementChild.textContent = "اردو";
   if (hasSyncedAudio) {
     activeSpans = spans;
