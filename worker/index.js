@@ -1,5 +1,6 @@
 import { handleApi } from './api.js';
 import { handleReports } from './reports.js';
+import { checkKey, keyError, handleKeyPages, handleAdmin } from './keys.js';
 // Cloudflare Worker: serves the site from R2 and ports the Vercel bits
 // (/api/arabic-book-audio, now from R2, /h/:collection/:id redirects).
 const AUDIO = {
@@ -97,8 +98,23 @@ function cdnKey(path) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // API keys: signup + status pages, owner's approval page, keyed API calls (/k/{key}/v1/...).
+    // Keyless /v1/hadith, /v1/audio, /v1/collections are rate limited by a Cloudflare rule (2 per 10 s per IP).
+    if (url.pathname === '/api-key' || url.pathname.startsWith('/api-key/')) {
+      const r = await handleKeyPages(request, env, url);
+      if (r) return r;
+    }
+    if (url.pathname === '/admin/keys') return handleAdmin(request, env, url);
+    const km = url.pathname.match(/^\/k\/([^/]+)(\/v1(?:\/.*)?)$/);
+    if (km && (url.hostname === 'api.hadith.to' || url.hostname.endsWith('.workers.dev'))) {
+      if (request.method === 'OPTIONS') return handleApi(request, env, url);
+      const st = await checkKey(env, ctx, km[1]);
+      if (st !== 'approved') return keyError(st);
+      url.pathname = km[2];
+      return handleApi(request, env, url);
+    }
     if (url.hostname === 'www.hadith.to') {
       url.hostname = 'hadith.to';
       return Response.redirect(url.toString(), 301);
