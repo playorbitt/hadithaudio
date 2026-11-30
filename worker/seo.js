@@ -10,6 +10,8 @@ export const COLLECTIONS = {
   'al-ilmam': 'Al-Ilmam bi-Ahadith al-Ahkam', 'bulugh-al-maram': 'Bulugh al-Maram', 'al-lulu-wal-marjan': 'Al-Lulu wal-Marjan',
   'al-muntaqa-ibn-al-jarud': 'Al-Muntaqa Ibn al-Jarud', 'al-adab-al-mufrad': 'Al-Adab al-Mufrad', 'umdat-al-ahkam': 'Umdat al-Ahkam',
 };
+// Collections the reader opens by number but that have no server-rendered page yet: serve the reader as is.
+export const READER_ONLY = new Set(['ibn-khuzaymah', 'nawawi40', 'qudsi40', 'shahwaliullah40']);
 const OUR_EN = new Set(['musnad-ahmad', 'darimi', 'mishkat', 'al-ilmam', 'bulugh-al-maram', 'al-lulu-wal-marjan',
   'al-muntaqa-ibn-al-jarud', 'al-adab-al-mufrad', 'umdat-al-ahkam']);
 const API_EN = new Set(['bukhari', 'muslim', 'abudawud', 'tirmidhi', 'nasai', 'ibnmajah', 'malik']);
@@ -73,6 +75,10 @@ export async function hadithPage(request, env, url, slug, n) {
     const refs = await json(env, SITE + 'muslim/urdu/references.json.gz');
     const site = refs && Object.keys(refs).find(k => String(refs[k]?.sunnah).toLowerCase() === n.toLowerCase());
     if (site) return Response.redirect(`${url.origin}/muslim/${site}`, 301);
+  }
+  if (READER_ONLY.has(slug)) {
+    html = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="https://hadith.to/${slug}/${n}">`);
+    return new Response(request.method === 'HEAD' ? null : html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
   }
   const h = await findHadith(env, slug, n);
   const name = COLLECTIONS[slug];
