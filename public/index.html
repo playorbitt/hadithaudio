@@ -2948,10 +2948,11 @@ function buildArabic(tokens, gloss, clickable, language="ar"){
     const s = document.createElement("span"); s.className = "w" + (run > 1 ? " w-unit" : "") + (language === "ur" && !Number.isFinite(first.start) ? " urdu-unspoken" : "");
     s.innerHTML = `<span class="t"></span><span class="g-en"></span><span class="g-ur"></span>`;
     if (first.estimated) s.title = "Approximate word timing";
-    // The source writes ﷺ as a lone tatweel in places; show the ligature (the gloss says "may Allah bless him").
-    s.querySelector(".t").textContent = (text.trim() === "ـ" && /bless/i.test(g.en || "")) ? "ﷺ" : text;
-    s.querySelector(".g-en").textContent = g.en || "";
-    s.querySelector(".g-ur").textContent = g.ur || "";
+    // A lone tatweel (ـ) in the source is a dash around a note, e.g. ـ وَهُوَ التَّعَبُّدُ ـ. Keep it as written; it has no gloss.
+    const dash = text.trim() === "ـ";
+    s.querySelector(".t").textContent = text;   // shown exactly as in the source
+    s.querySelector(".g-en").textContent = dash ? "" : (g.en || "");
+    s.querySelector(".g-ur").textContent = dash ? "" : (g.ur || "");
     if (clickable && Number.isFinite(first.start)) {
       const last = tokens[i + run - 1];
       s.onclick = () => playFrom(first.start, last.end);
