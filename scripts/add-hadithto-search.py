@@ -52,6 +52,8 @@ def records_from_books(slug):
 def build(slug):
     path = ROOT / "search-data" / f"{slug}.json.gz"
     records = load(path) if path.exists() else records_from_books(slug)
+    if not records:   # never write an empty index (e.g. a checkout without the synced site data)
+        raise SystemExit(f"{slug}: no search index and no book data under {ROOT}; sync the site data first")
     ours = english(slug)
     added = 0
     for record in records:
