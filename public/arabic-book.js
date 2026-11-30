@@ -176,19 +176,26 @@
     audioLink.href = media;
     audioLink.hidden = false;
     play.disabled = false;
-    const [data, gloss] = await Promise.all([
-      json(base + 'timings/' + encodeURIComponent(id) + '.json'),
-      json('/arabic-book-gloss/' + encodeURIComponent(id) + '.json').catch(() => null),
-    ]);
-    if (gloss?.words) meanings = new Map(gloss.words.map(([i, v]) => [i, gloss.values[v]]));
-    if (gloss?.note) {
+    // The meanings are optional: start fetching them now, but never make the text wait for them.
+    const glossRequest = json('/arabic-book-gloss/' + encodeURIComponent(id) + '.json').catch(() => null);
+    const data = await json(base + 'timings/' + encodeURIComponent(id) + '.json');
+    render(data);
+    status.textContent = '';
+    const gloss = await glossRequest;
+    if (!gloss?.words) return;
+    meanings = new Map(gloss.words.map(([i, v]) => [i, gloss.values[v]]));
+    if (gloss.note) {
       // The meanings are machine-made: show their note with them (hidden when meanings are hidden).
       const note = document.createElement('p');
       note.className = 'gloss-note'; note.textContent = gloss.note;
       book.before(note);
     }
+    // Draw the text again with the meanings; keep the chapter the reader picked and the current word lit.
+    const picked = chapters.value;
+    book.replaceChildren(); chapters.replaceChildren(); timed.length = 0; active = undefined; position = 0;
     render(data);
-    status.textContent = '';
+    if (picked) chapters.value = picked;
+    highlight();
   }
   load().catch(() => { status.textContent = 'تعذّر تحميل الكتاب. حاول تحديث الصفحة.'; });
 })();
