@@ -20,7 +20,7 @@
     --dur-fade:420ms;
     --dur-highlight:260ms;
     --dur-view:450ms;
-    --ar-size:2.1rem; --en-size:1.05rem; --en-gloss-size:0.72rem; --ur-size:0.8rem; --en-lh:1.75; --ar-lh:2.35; --ur-lh:1.9; --wbw-gap:18px; --word-pad:6px;
+    --ar-size:2.1rem; --en-size:1.05rem; --en-gloss-size:0.72rem; --ur-size:1.15rem; --en-lh:1.75; --ar-lh:2.35; --ur-lh:1.9; --wbw-gap:18px; --word-pad:6px;
     --header-h:48px; --loc-h:44px;
   }
   :root[data-theme="dark"] {
@@ -178,6 +178,13 @@
 .book-dock .options{display:flex;justify-content:space-between;gap:.5rem}
 .book-dock #audio{display:none}
 .book-tools label{display:flex;align-items:center;gap:.2rem;white-space:nowrap;color:var(--muted);font-size:.8rem}
+/* word meanings under each word (setting: both / en / ur / off) */
+.wg{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 .1em .5em}
+.wg .ge,.wg .gu{max-width:9em;color:var(--faint,#8a7f6e);text-align:center;white-space:normal}
+.wg .ge{font:400 calc(var(--book-size,1.65rem)*.4)/1.35 ui-sans-serif,system-ui,sans-serif;direction:ltr}
+.wg .gu{font:400 calc(var(--book-size,1.65rem)*.48)/1.9 "Noto Nastaliq Urdu",serif;direction:rtl}
+:root[data-gloss=off] .wg{display:inline;margin:0}
+:root[data-gloss=off] .ge,:root[data-gloss=off] .gu,:root[data-gloss=ur] .ge,:root[data-gloss=en] .gu{display:none}
 </style>
 </head>
 <body data-view="reader">
@@ -186,6 +193,7 @@
   <div class="book-tools" dir="rtl">
     <select id="chapters" aria-label="الفصول" disabled></select>
     <label>الخط <select id="font-size"><option value="1.4">صغير</option><option value="1.65" selected>متوسط</option><option value="2">كبير</option></select></label>
+    <label>معاني الكلمات <select id="gloss"><option value="both">English + اردو</option><option value="en">English</option><option value="ur">اردو</option><option value="off">إخفاء</option></select></label>
     <select id="theme" aria-label="المظهر"><option value="light">فاتح</option><option value="dark">داكن</option><option value="sepia">ورقي</option></select>
   </div></div>
 </header>
@@ -200,6 +208,6 @@
   <div class="options"><label><input type="checkbox" id="follow" checked> متابعة القراءة</label><a id="audio-link" hidden>ملف الصوت</a></div>
   <p id="audio-error" role="status" hidden></p>
 </footer>
-<script src="/arabic-book.js?v=audio-dock" defer></script>
+<script src="/arabic-book.js?v=word-meanings" defer></script>
 </body>
 </html>

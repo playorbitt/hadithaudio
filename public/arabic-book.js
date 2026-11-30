@@ -18,6 +18,16 @@
   const audioLink = document.getElementById('audio-link');
   try { size.value = localStorage.getItem('malti:arabic-book-size') || '1.65'; } catch {}
   if (!size.value) size.value = '1.65';
+  // Word meanings: arabic-book-gloss/<book>.json when it exists ({values, words: [[position, value]]}).
+  const glossSelect = document.getElementById('gloss');
+  try { glossSelect.value = localStorage.getItem('malti:arabic-book-gloss') || 'both'; } catch {}
+  if (!glossSelect.value) glossSelect.value = 'both';
+  document.documentElement.dataset.gloss = glossSelect.value;
+  glossSelect.addEventListener('change', () => {
+    document.documentElement.dataset.gloss = glossSelect.value;
+    try { localStorage.setItem('malti:arabic-book-gloss', glossSelect.value); } catch {}
+  });
+  let meanings = new Map(), position = 0;
   function applySize() { book.style.setProperty('--book-size', size.value + 'rem'); }
   applySize();
   size.addEventListener('change', () => {
@@ -84,7 +94,13 @@
         element.dataset.start = word.start;
         timed.push({ start: word.start, end: word.end, element });
       }
-      container.append(element, ' ');
+      const meaning = meanings.get(position++);
+      if (meaning) {
+        const wrap = document.createElement('span'), en = document.createElement('span'), ur = document.createElement('span');
+        wrap.className = 'wg'; en.className = 'ge'; ur.className = 'gu';
+        en.textContent = meaning.en; ur.textContent = meaning.ur;
+        wrap.append(element, en, ur); container.append(wrap, ' ');
+      } else container.append(element, ' ');
     }
   }
   function paragraph(words) {
@@ -160,7 +176,11 @@
     audioLink.href = media;
     audioLink.hidden = false;
     play.disabled = false;
-    const data = await json(base + 'timings/' + encodeURIComponent(id) + '.json');
+    const [data, gloss] = await Promise.all([
+      json(base + 'timings/' + encodeURIComponent(id) + '.json'),
+      json('/arabic-book-gloss/' + encodeURIComponent(id) + '.json').catch(() => null),
+    ]);
+    if (gloss?.words) meanings = new Map(gloss.words.map(([i, v]) => [i, gloss.values[v]]));
     render(data);
     status.textContent = '';
   }
