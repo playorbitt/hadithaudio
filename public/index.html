@@ -275,6 +275,9 @@
   .shelf .side { text-align:right; }
   /* Arabic classics sit with the reading library, before editorial notes. */
   .arabic-classics { margin:2.1rem 0 0; }
+  /* Arabic classics and Methodology belong to the Collections tab only, not Search, Saved or Recent. */
+  body[data-home-panel]:not([data-home-panel="collections"]) .arabic-classics,
+  body[data-home-panel]:not([data-home-panel="collections"]) .methodology { display:none; }
   .arabic-classics h2 { margin:0 0 .35rem; font-size:.78rem; letter-spacing:.05em; font-weight:600; text-transform:uppercase; color:var(--muted); }
   .arabic-classics .library-intro { color:var(--faint); font-size:.78rem; line-height:1.65; margin:0 0 .8rem; max-width:36rem; }
   .arabic-classics .shelf { margin-top:0; }
