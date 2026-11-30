@@ -1,7 +1,7 @@
 /* The approved sacred reader UI. Fonts are bundled; audio and corpus data stay independent. */
 @font-face{font-family:"Source Serif 4";src:url("/fonts/source-serif-4.woff2") format("woff2");font-style:normal;font-weight:200 900;font-display:swap}
 @font-face{font-family:"Scheherazade New";src:url("/fonts/scheherazade-new.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
-:root{--faint:#727b86;--ar-size:1.7rem;--en-size:1.05rem;--ar-lh:2.15;--en-lh:1.7}
+:root{--faint:#727b86;--ar-size:1.7rem;--en-size:1.15rem;--ar-lh:2.15;--en-lh:1.8}
 [hidden]{display:none!important}
 :root[data-theme=dark]{--faint:#939ca7}
 :root[data-theme=sepia]{--faint:#756f64}

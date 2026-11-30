@@ -25,7 +25,7 @@
 <meta name="twitter:image" content="https://hadith.to/social-card.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg:#eef1f3; --bg-deep:#e3e8ec; --ink:#10131a; --ink-soft:#2a3038;
@@ -41,7 +41,7 @@
     --dur-fade:420ms;
     --dur-highlight:260ms;
     --dur-view:450ms;
-    --ar-size:1.7rem; --en-size:1.05rem; --en-gloss-size:0.72rem; --ur-size:1.25rem; --en-lh:1.7; --ar-lh:2.15; --ur-lh:2.1; --wbw-gap:8px; --word-pad:4px;
+    --ar-size:1.7rem; --en-size:1.15rem; --en-gloss-size:0.72rem; --ur-size:1.25rem; --en-lh:1.8; --ar-lh:2.15; --ur-lh:2.1; --wbw-gap:8px; --word-pad:4px;
     --header-h:48px; --loc-h:44px;
   }
   :root[data-theme="dark"] {
@@ -871,6 +871,17 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
   .english { max-inline-size:40em; text-wrap:pretty; letter-spacing:0; }
   .urdu { text-wrap:pretty; word-spacing:.05em; }
   .meaning-languages { gap:28px; }
+  /* Breathing room around the hadith (2026-11-30): wider side margins and more air at the top. */
+  #reader .stage { max-width:43rem; padding:clamp(4rem, 10vh, 6rem) clamp(2.75rem, 7vw, 4rem) 8rem; }
+  @media (max-width:680px) { #reader .stage { padding:clamp(2.75rem, 7vh, 3.5rem) 1.6rem 6rem; } }
+  /* Side by side (Arabic | meaning) needs room: widen the page so each column gets ~500px instead of ~200px. */
+  @media (min-width:900px) { body[data-mode="study"] #reader .stage:has(.parallel:not(.single)) { max-width:74rem; } body[data-mode="study"] #reader .stage .parallel:not(.single) { gap:clamp(2.5rem, 4vw, 4rem); }
+    /* keep the prev/next arrows outside the wide text, not on top of it */
+    body[data-mode="study"]:has(#reader .stage .parallel:not(.single)) .navedge.prev { left:max(8px, calc(50% - 37rem - 52px)); }
+    body[data-mode="study"]:has(#reader .stage .parallel:not(.single)) .navedge.next { right:max(8px, calc(50% - 37rem - 52px)); }
+  }
+  /* English reads best in a serif at book-like size and leading (cf. bible.com: 20px / 1.8). */
+  .english { font-family:"Source Serif 4", Georgia, "Times New Roman", serif; font-optical-sizing:auto; }
 </style>
 <meta name="hadith-ui-version" content="sacred-2026-09-05">
 </head>
@@ -1603,7 +1614,7 @@ const fmt = s => isNaN(s) ? "0:00" : `${Math.floor(s/60)}:${String(Math.floor(s%
 
 /* ---------- settings ---------- */
 /* Independent size axes — each control only writes its own CSS vars */
-let enSz = store.get("ensz", 1.05);
+let enSz = store.get("ensz", 1.15); if (enSz === 1.05) enSz = 1.15;   // serif English, book size (2026-11-30)
 // Balanced defaults (2026-11-30): Arabic was twice the English size. Old defaults move to the new ones; chosen sizes stay.
 let arSz = store.get("arsz", 1.7);
 if (arSz === 2.1) arSz = 1.7;
@@ -1612,7 +1623,7 @@ let urSz = store.get("ursz", 1.25);
 if (urSz === 0.8 || urSz === 1.15) urSz = 1.25;
 let spSz = store.get("spsz", 8); if (spSz === 18) spSz = 8;   // tighter word-by-word (2026-11-30); custom values stay
 let arLine = store.get("arlh", 2.15); if (arLine === 2.35) arLine = 2.15;   // new defaults (2026-11-30); custom values stay
-let enLine = store.get("enlh", 1.7); if (enLine === 1.75) enLine = 1.7;
+let enLine = store.get("enlh", 1.8); if (enLine === 1.75 || enLine === 1.7) enLine = 1.8;
 let urLine = store.get("urlh", 2.1); if (urLine === 1.9) urLine = 2.1;
 let glossSz = store.get("glosssz", .85);
 let wordPad = store.get("wordpad", 4); if (wordPad === 6) wordPad = 4;
@@ -1675,7 +1686,7 @@ function applyFont(){
 });
 document.getElementById("arFont").onchange = e => { arFont = e.target.value; applyFont(); };
 document.getElementById("settingsReset").onclick = () => {
-  enSz = 1.05; arSz = 1.7; urSz = 1.25; spSz = 8; arLine = 2.15; enLine = 1.7; urLine = 2.1; glossSz = .85; wordPad = 4; arFont = "scheherazade"; applyFont();
+  enSz = 1.15; arSz = 1.7; urSz = 1.25; spSz = 8; arLine = 2.15; enLine = 1.8; urLine = 2.1; glossSz = .85; wordPad = 4; arFont = "scheherazade"; applyFont();
 };
 function applyTheme(t){
   document.documentElement.dataset.theme = t; store.set("theme", t);
