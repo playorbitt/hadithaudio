@@ -2481,7 +2481,7 @@ function fillCollectionJump(){
   sel.value = state.slug;
   sel.onchange = () => {
     const col = bySlug[sel.value];
-    if (col.books) setHash(col.slug, 1);
+    if (col.books) setHash(col.slug, col.slug === "muslim" ? 93 : 1);
     else setHash(col.slug, 1);
   };
 }
