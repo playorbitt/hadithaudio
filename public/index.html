@@ -1682,6 +1682,15 @@ document.addEventListener("click", (e) => {
 });
 
 const readerMoreBtn = document.getElementById("readerMoreBtn");
+function closeDockMore(){
+  const panel = document.getElementById("dockMorePanel"), btn = document.getElementById("dockMoreBtn");
+  panel?.classList.remove("open"); btn?.setAttribute("aria-expanded", "false");
+}
+// Escape closes any open menu or panel.
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  closeDockMore(); setReaderToolsOpen(false); if (settingsEl.classList.contains("open")) setSettingsOpen(false);
+});
 const readerToolsPanel = document.getElementById("readerToolsPanel");
 function setReaderToolsOpen(open){
   readerToolsPanel.classList.toggle("open", open);
@@ -1689,6 +1698,7 @@ function setReaderToolsOpen(open){
 }
 readerMoreBtn.onclick = (e) => {
   e.stopPropagation();
+  closeDockMore();   // only one menu at a time
   if (settingsEl.classList.contains("open")) {
     setSettingsOpen(false);
     return;
@@ -1733,6 +1743,7 @@ if (dockMoreBtn && dockMorePanel) {
       setSettingsOpen(false);
       return;
     }
+    setReaderToolsOpen(false);   // only one menu at a time
     const open = dockMorePanel.classList.toggle("open");
     dockMoreBtn.setAttribute("aria-expanded", open ? "true" : "false");
   };
