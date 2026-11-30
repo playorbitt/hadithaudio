@@ -167,9 +167,9 @@ preference('theme','shamail-theme',value=>document.documentElement.dataset.theme
 preference('size','shamail-ar-size',value=>document.documentElement.style.setProperty('--size',value+'rem'));
 preference('spacing','shamail-spacing',value=>document.documentElement.style.setProperty('--reading-spacing',value));
 preference('gloss','shamail-gloss',value=>document.documentElement.dataset.gloss=value);
-// Word meanings load after the page; the text is redrawn once they arrive (not while audio is playing).
+// Word meanings load after the page; only the text is redrawn when they arrive, so playback, seek and clock are untouched.
 let gloss=null;
-fetch('shamail-gloss.json').then(r=>r.ok?r.json():null).then(d=>{gloss=d;if(d&&player.paused&&records[index])show();}).catch(()=>{});
+fetch('shamail-gloss.json').then(r=>r.ok?r.json():null).then(d=>{gloss=d;if(d&&records[index])drawText();}).catch(()=>{});
 preference('font','shamail-font',value=>document.documentElement.style.setProperty('--reading-font',value));
 function setRate(){
   if(clip) player.defaultPlaybackRate=player.playbackRate=Number(get('speed').value)*clip.rate/.8;
@@ -202,6 +202,11 @@ function show(){
   jump.value=row.number;
   get('prev').disabled=index===0;
   get('next').disabled=index===records.length-1;
+  drawText();
+}
+// Draws the hadith text and word meanings. Highlights are rebuilt here and refreshed on the next timeupdate.
+function drawText(){
+  const row=records[index]; active=[]; followed=null;
   const box=get('text'); box.replaceChildren();
   if(!row.words.length) box.textContent='لم يُحدّد نص مستقل لهذا الرقم في النسخة المستخدمة.';
   const meanings=new Map((gloss?.words?.[row.number]||[]).map(([i,v])=>[i,gloss.values[v]]));
