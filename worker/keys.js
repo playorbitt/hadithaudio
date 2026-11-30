@@ -71,7 +71,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:14px}.mute{color:var(
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .wrap{overflow-x:auto}.st{font-weight:700}.st.approved{color:var(--acc)}.st.rejected,.st.blocked{color:var(--bad)}
 td form{display:inline}td button{margin:2px 4px 2px 0;padding:4px 10px;font-size:13px}button.no{background:var(--bad)}`;
-const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${PAGE_CSS}</style></head><body><main>${body}</main></body></html>`;
+const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="icon" href="/favicon-stacked.png?v=flat-gold" type="image/png"><style>${PAGE_CSS}</style></head><body><main>${body}</main></body></html>`;
 
 const FORM = (err = "") => page("Hadith API key", `<h1>Request a Hadith API key</h1>
 <p class="mute">Without a key the API is limited to a few requests every 10 seconds. With an approved key there is no such limit. Keys are reviewed by hand.</p>
