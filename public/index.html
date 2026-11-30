@@ -3215,9 +3215,9 @@ async function plainUrduAudio(slug,n){
 async function mishkatArabicAudio(n,h){
   const [data,times] = await Promise.all([jopt("mishkat/ar/rows.json"),jopt("mishkat/ar/times-" + Math.floor(Number(n)/100) + ".json")]);
   const row = data?.rows?.[n], t = times?.[n];
-  if (!row || !t) return null;
+  if (!row) return null;   // audio plays even before its word times are made (no highlight then)
   return {audio:new URL(row[0],data.audioBase).href,segmentStart:0,segmentEnd:row[1],synthetic:true,disclosure:data.disclosure,
-    tokens:h.tokens.map((token,i)=>Array.isArray(t[i]) ? {...token,start:t[i][0],end:t[i][1]} : {...token})};
+    tokens:h.tokens.map((token,i)=>Array.isArray(t?.[i]) ? {...token,start:t[i][0],end:t[i][1]} : {...token})};
 }
 async function urduTiming(collection,book,n){
   const root = collection + "/urdu/";
