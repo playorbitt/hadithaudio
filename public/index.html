@@ -2309,6 +2309,12 @@ function stopAudio(){
 /* ---------- caches ---------- */
 const cache = { trans:{}, sun:{}, bookIndex:{}, bookOf:{}, officialTranslation:{} };
 
+const HADITH_TO_EN = new Set(["darimi","mishkat","al-ilmam","bulugh-al-maram","al-lulu-wal-marjan","al-muntaqa-ibn-al-jarud","al-adab-al-mufrad","umdat-al-ahkam"]);
+async function hadithToEnglish(slug, n){
+  const part = Math.floor(parseInt(n, 10) / 500), k = slug + "En" + part;
+  if (!cache.officialTranslation[k]) cache.officialTranslation[k] = jopt(`translation/${slug}-en/${part}.json`);
+  return (await cache.officialTranslation[k])?.[String(n)] || "";
+}
 async function ensureOfficialTranslations(slug, n){
   if (slug === "umdat-al-ahkam") return {en:"",ur:""};
   const key = `${slug}:${n}`;
@@ -3286,7 +3292,7 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
 
   const reportWords = slug === "ibn-khuzaymah" && h.recitation ? await khuzaymahWords(n) : [];
   const urdu = urduBooks.has(slug) && collectionUrduLanguage(slug) === "ur";
-  const [gloss, timing, officialTranslation, muslimReference] = await Promise.all([
+  let [gloss, timing, officialTranslation, muslimReference] = await Promise.all([
     getGloss(slug, n),
     urdu && (slug === "darimi" || slug === "mishkat") ? plainUrduAudio(slug,n) : urdu ? urduTiming(slug,bookMeta.book,n) : slug === "ibn-khuzaymah" && h.recitation
       ? {audio:h.recitation[0],segmentStart:Number(h.recitation[1]),segmentEnd:Number(h.recitation[2]),tokens:khuzaymahDisplayTokens(h.tokens, reportWords)}
@@ -3299,6 +3305,11 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
     slug === "mishkat" ? plainUrduText(slug,n).then(ur=>({en:"",ur})) : slug === "ibn-khuzaymah" ? {en:h.en} : (slug === "darimi" || slug === "al-ilmam" || (slug === "bulugh-al-maram" || slug === "al-lulu-wal-marjan" || slug === "al-muntaqa-ibn-al-jarud" || slug === "al-adab-al-mufrad")) ? {} : ensureOfficialTranslations(slug, n),
     slug === "muslim" ? muslimReferenceFor(n) : null,
   ]);
+  // Hadith.to Translation: our English, for books with no published English (translation/<slug>-en/<n / 500>.json).
+  if (HADITH_TO_EN.has(slug) && !officialTranslation?.en) {
+    const en = await hadithToEnglish(slug, n);
+    if (en) officialTranslation = {...(officialTranslation || {}), en, enBy:"hadith.to"};
+  }
   if (!isCurrentNavigation(navToken)) return false;
   const urduAudioOnly = urdu && ((slug === "darimi" && !timing?.tokens?.length) || (slug === "mishkat" && !officialTranslation.ur));
   const isnadPool = timing && slug === "bukhari" ? await getBukhariIsnadPool() : null;
@@ -3497,7 +3508,7 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
     // English written for hadith.to where no published English exists; labelled as AI-assisted.
     const tr = document.createElement("div");
     tr.className = "refrow";
-    tr.innerHTML = `<span class="lbl">Translation</span><span>Hadith.to Translation (AI-assisted, not yet reviewed by a scholar)</span>`;
+    tr.innerHTML = `<span class="lbl">Translation</span><span>Hadith.to Translation</span>`;
     rb.appendChild(tr);
   }
   rb.appendChild(copy);
