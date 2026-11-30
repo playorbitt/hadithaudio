@@ -1507,6 +1507,8 @@ const jgz = async (u) => {
 const jopt = async (u) => { try { return await j(u); } catch { return null; } };
 /* Word glosses: compact pool + bundle per collection (gloss-compact/). */
 const COMPACT_GLOSS = new Set(["mishkat","darimi","al-adab-al-mufrad","riyad","umdat-al-ahkam","abudawud","bukhari","ibnmajah","malik","muslim","nasai","nawawi40","qudsi40","shahwaliullah40","tirmidhi"]);
+// Musnad Ahmad is large, so its glosses are split into one file pair per book.
+const SPLIT_GLOSS = new Set(["musnad-ahmad"]);
 const compactGlossCache = {};
 function ensureCompactGloss(slug){
   if (!compactGlossCache[slug]) {
@@ -1521,9 +1523,16 @@ function ensureCompactGloss(slug){
   return compactGlossCache[slug];
 }
 async function getGloss(slug, n){
-  if (!COMPACT_GLOSS.has(slug)) return null;
+  const split = SPLIT_GLOSS.has(slug);
+  if (!COMPACT_GLOSS.has(slug) && !split) return null;
   try {
-    const compact = await ensureCompactGloss(slug);
+    let key = slug;
+    if (split) {
+      const bk = bookForReport(await ensureBookIndex(slug), n)?.book;
+      if (bk == null) return null;
+      key = `${slug}-${bk}`;
+    }
+    const compact = await ensureCompactGloss(key);
     const report = compact.reports.get(String(n));
     if (!report) return null;
     const glosses = Object.fromEntries(report.tokenRefs.map(([tokenId, poolId]) => [tokenId, compact.values[poolId]]));
@@ -1543,7 +1552,9 @@ const fmt = s => isNaN(s) ? "0:00" : `${Math.floor(s/60)}:${String(Math.floor(s%
 /* Independent size axes — each control only writes its own CSS vars */
 let enSz = store.get("ensz", 1.05);
 let arSz = store.get("arsz", 2.1);
-let urSz = store.get("ursz", 0.8);
+// Urdu (Nastaliq) reads small at the old 0.8rem default; anyone still on that default gets the new one.
+let urSz = store.get("ursz", 1.15);
+if (urSz === 0.8) urSz = 1.15;
 let spSz = store.get("spsz", 18);
 let arLine = store.get("arlh", 2.35);
 let enLine = store.get("enlh", 1.75);
@@ -1609,7 +1620,7 @@ function applyFont(){
 });
 document.getElementById("arFont").onchange = e => { arFont = e.target.value; applyFont(); };
 document.getElementById("settingsReset").onclick = () => {
-  enSz = 1.05; arSz = 2.1; urSz = .8; spSz = 18; arLine = 2.35; enLine = 1.75; urLine = 1.9; glossSz = .85; wordPad = 6; arFont = "scheherazade"; applyFont();
+  enSz = 1.05; arSz = 2.1; urSz = 1.15; spSz = 18; arLine = 2.35; enLine = 1.75; urLine = 1.9; glossSz = .85; wordPad = 6; arFont = "scheherazade"; applyFont();
 };
 function applyTheme(t){
   document.documentElement.dataset.theme = t; store.set("theme", t);
