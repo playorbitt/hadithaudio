@@ -1835,7 +1835,7 @@ for (const [filter, title, slugs] of collectionGroups) {
     (title === "Selections" && !collectionGroups.some(([, , members]) => members.includes(c.slug))));
   for (const c of collections) {
     const a = document.createElement("a");
-    a.href = c.href || `#${c.slug}:1`;
+    a.href = c.href || (c.slug === "muslim" ? "#muslim:93" : `#${c.slug}:1`);
     a.dataset.collection = c.slug;
     a.innerHTML = `
       <div>
@@ -2481,7 +2481,7 @@ function fillCollectionJump(){
   sel.value = state.slug;
   sel.onchange = () => {
     const col = bySlug[sel.value];
-    if (col.books) setHash(col.slug, 1);
+    if (col.books) setHash(col.slug, col.slug === "muslim" ? 93 : 1);
     else setHash(col.slug, 1);
   };
 }
@@ -3252,6 +3252,12 @@ function muslimReferenceFor(n){
   muslimReferenceMapPromise ||= jgz("muslim/urdu/references.json.gz").catch(()=>({}));
   return muslimReferenceMapPromise.then(refs=>refs[String(n)] || null);
 }
+// Sunnah.com number (e.g. "8a") -> the site's own Muslim number, for links like #muslim:8a.
+function muslimNumberForSunnah(s){
+  muslimReferenceMapPromise ||= jgz("muslim/urdu/references.json.gz").catch(()=>({}));
+  const key = String(s).toLowerCase().replace(/\s+/g, "");
+  return muslimReferenceMapPromise.then(refs => Object.keys(refs).find(n => String(refs[n]?.sunnah || "").toLowerCase() === key) || null);
+}
 async function openBookHadith(slug, n, navToken = currentNavToken){
   stopAudio();
   await fadeStageOut();
@@ -3360,9 +3366,11 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
 
   const col = bySlug[slug];
   const wrap = document.createElement("div");
+  // Muslim: readers see Sunnah.com's number (e.g. 8a); the site's own number stays in links, files and the footer.
+  const shownN = slug === "muslim" ? (timing?.sunnah || muslimReference?.sunnah || muslimReference?.label || n) : n;
   const reference = slug === "musnad-ahmad"
     ? musnadAhmadReference(n)
-    : state.book ? `${bookLabel(slug, state.book)} · ${n}` : n;
+    : state.book ? `${bookLabel(slug, state.book)} · ${shownN}` : shownN;
   wrap.innerHTML = `
     <div class="stage-head"><div class="collection">${col.en}</div><div class="ref">${reference}</div></div>`;
   if (!audioAvailable && hasSyncedAudio) {
@@ -3440,11 +3448,13 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
   const a = document.createElement("a");
   const muslimRef = slug === "muslim" ? (timing?.sunnah || timing?.inbook ? timing : muslimReference) : null;
   const muslimInbook = muslimRef?.inbook;
-  a.href = slug === "muslim" && muslimRef?.sunnah ? `https://sunnah.com/muslim:${muslimRef.sunnah}`
+  a.href = slug === "muslim" && muslimRef?.label ? "https://sunnah.com/muslim/introduction"
+    : slug === "muslim" && muslimRef?.sunnah ? `https://sunnah.com/muslim:${muslimRef.sunnah}`
     : slug === "muslim" && Array.isArray(muslimInbook) ? `https://sunnah.com/muslim/${muslimInbook[0]}/${muslimInbook[1]}`
     : slug === "al-ilmam" ? "https://rawy.net/book/12105" : slug === "al-lulu-wal-marjan" ? "https://archive.org/details/al-lulu-wal-marjan-audio" : slug === "al-adab-al-mufrad" ? "https://archive.org/details/al-adab-al-mufrad-audio" : slug === "al-muntaqa-ibn-al-jarud" ? "https://archive.org/details/al-muntaqa-ibn-al-jarud-audio" : slug === "bulugh-al-maram" ? "https://rawy.net/book/17561" : (slug === "darimi" || slug === "mishkat" || slug === "ibn-khuzaymah") ? publicHadithUrl(slug, n) : `https://sunnah.com/${slug}:${n}`;
   a.target = "_blank"; a.rel = "noopener";
-  a.textContent = slug === "muslim" && muslimRef?.sunnah ? `${slug}:${n} · Sunnah.com ${muslimRef.sunnah}`
+  a.textContent = slug === "muslim" && muslimRef?.label ? `${slug}:${n} · Sunnah.com ${muslimRef.label}`
+    : slug === "muslim" && muslimRef?.sunnah ? `${slug}:${n} · Sunnah.com ${muslimRef.sunnah}`
     : slug === "muslim" && Array.isArray(muslimInbook) ? `${slug}:${n} · Book ${muslimInbook[0]}, Hadith ${muslimInbook[1]}`
     : `${slug}:${n}`;
   if (SUNNAH_REF.has(slug)) sunnahRef(slug, n).then(p => {
@@ -3495,7 +3505,7 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
     }
     Promise.resolve(p).catch(() => {}).finally(() => armAudioEndedListener(navToken));
   }
-  setPublicMetadata(`${shortCollectionName(col)} ${n} — hadith.to`, slug, n);
+  setPublicMetadata(`${shortCollectionName(col)} ${shownN} — hadith.to`, slug, n);
   scrollTo(0, 0);
 }
 
@@ -3543,7 +3553,12 @@ async function showLanding(navToken = currentNavToken){
 function route(){
   const navToken = beginNavigation();
   const m = location.hash.match(/^#([a-z0-9-]+)(?::(\d+[a-z]?))?/i);
-  if (m && bySlug[m[1]]) openHadith(m[1], m[2] || 1, navToken);
+  // #muslim:8a (a number with a letter) is a Sunnah.com number: open the matching hadith.
+  if (m && m[1] === "muslim" && /[a-z]$/i.test(m[2] || "")) {
+    muslimNumberForSunnah(m[2]).then(n => { if (navToken === currentNavToken) openHadith("muslim", n || m[2], navToken); });
+    return;
+  }
+  if (m && bySlug[m[1]]) openHadith(m[1], m[2] || (m[1] === "muslim" ? 93 : 1), navToken);
   else showLanding(navToken);
 }
 // Legacy /h/:collection/:id SEO URLs redirect here as ?c=&n= — fold into hash.
