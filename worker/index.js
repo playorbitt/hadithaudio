@@ -87,6 +87,7 @@ const FORTY = { 'nawawi-arbain': 'nawawi40', 'qudsi-arbain': 'qudsi40', 'shahwal
 function cdnKey(path) {
   if (/^\/(ibnmajah|abudawud|nasai|tirmidhi|darimi|mishkat)-urdu\/single\/\d+\.mp3$/.test(path)) return path.slice(1);
   if (/^\/(bukhari|muslim)-urdu\/[\w.-]+\.(mp3|m4a|json)$/.test(path)) return path.slice(1);
+  if (/^\/mishkat-ar\/single\/\d+\.mp3$/.test(path)) return path.slice(1);
   let m = path.match(/^\/recitation\/([a-z-]+)\.(\d+)\.(mp3|m4a|json)$/);
   if (m && FORTY[m[1]]) return m[3] === 'json'
     ? `hadithaudio/site/recitation/${m[1]}.${m[2]}.json`

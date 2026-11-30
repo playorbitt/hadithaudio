@@ -1467,7 +1467,7 @@ function bookAudioUrl(slug, n, timing){
     if (!base || !timing?.audio) throw new Error("Book audio URL not configured");
     return new URL(timing.audio, base.endsWith("/") ? base : base + "/").href;
   }
-  if (slug === "darimi") return timing.audio;
+  if (slug === "darimi" || slug === "mishkat") return timing.audio;
   if (slug === "musnad-ahmad") {
     const file = timing?.audio || `r${String(n).padStart(5, "0")}.ogg`;
     const local = location.hostname === "127.0.0.1" || location.hostname === "localhost";
@@ -3189,6 +3189,14 @@ async function plainUrduAudio(slug,n){
       return time ? {id:"ur-"+i,text,start:time[0],end:time[1]} : {id:"ur-"+i,text};
     })} : null;
 }
+// Mishkat Arabic audio is AI-generated (labelled on the page). Word times cover the spoken words; source notes stay untimed.
+async function mishkatArabicAudio(n,h){
+  const [data,times] = await Promise.all([jopt("mishkat/ar/rows.json"),jopt("mishkat/ar/times-" + Math.floor(Number(n)/100) + ".json")]);
+  const row = data?.rows?.[n], t = times?.[n];
+  if (!row || !t) return null;
+  return {audio:new URL(row[0],data.audioBase).href,segmentStart:0,segmentEnd:row[1],synthetic:true,disclosure:data.disclosure,
+    tokens:h.tokens.map((token,i)=>Array.isArray(t[i]) ? {...token,start:t[i][0],end:t[i][1]} : {...token})};
+}
 async function urduTiming(collection,book,n){
   const root = collection + "/urdu/";
   const compressed = collection === "muslim";
@@ -3257,7 +3265,7 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
           audio:h.src.f, segmentStart:h.src.s, segmentEnd:h.src.e,
           tokens:h.tokens.map(t => ({...t, start:t.start + h.src.s, end:t.end + h.src.s}))
         } : null)
-      : slug === "darimi" ? (h.clip ? { audio:`darimi/clips/${h.clip}.m4a`, tokens:h.tokens } : null) : getBookTiming(slug, n),
+      : slug === "darimi" ? (h.clip ? { audio:`darimi/clips/${h.clip}.m4a`, tokens:h.tokens } : null) : slug === "mishkat" ? mishkatArabicAudio(n,h) : getBookTiming(slug, n),
     slug === "mishkat" ? plainUrduText(slug,n).then(ur=>({en:"",ur})) : slug === "ibn-khuzaymah" ? {en:h.en} : (slug === "darimi" || slug === "al-ilmam" || (slug === "bulugh-al-maram" || slug === "al-lulu-wal-marjan" || slug === "al-muntaqa-ibn-al-jarud" || slug === "al-adab-al-mufrad")) ? {} : ensureOfficialTranslations(slug, n),
     slug === "muslim" ? muslimReferenceFor(n) : null,
   ]);
@@ -3292,7 +3300,7 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
     }
   }
   let audioAvailable = hasSyncedAudio;
-  umdatAudioSegment = (urdu || slug === "umdat-al-ahkam" || slug === "ibn-khuzaymah" || slug === "al-ilmam" || (slug === "bulugh-al-maram" || slug === "al-lulu-wal-marjan" || slug === "al-muntaqa-ibn-al-jarud" || slug === "al-adab-al-mufrad")) && timing
+  umdatAudioSegment = (urdu || slug === "mishkat" || slug === "umdat-al-ahkam" || slug === "ibn-khuzaymah" || slug === "al-ilmam" || (slug === "bulugh-al-maram" || slug === "al-lulu-wal-marjan" || slug === "al-muntaqa-ibn-al-jarud" || slug === "al-adab-al-mufrad")) && timing
     ? {start:timing.segmentStart, end:timing.segmentEnd} : null;
   const shouldContinue = continuePlayAfterLoad;
   continuePlayAfterLoad = false;
@@ -3347,11 +3355,17 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
     notice.className = "availability";
     notice.textContent = urdu ? "No Urdu audio for this hadith." : slug === "umdat-al-ahkam"
       ? "Word-level timestamps are included in this collection, but audio playback is unavailable until the referenced recording is hosted."
-      : slug === "mishkat" ? "Mishkat has Urdu audio only. Choose Urdu mode to listen."
+      : slug === "mishkat" ? "No Arabic audio for this hadith yet. Choose Urdu mode to listen in Urdu."
       : "Audio and word timestamps are not available for this report yet.";
     wrap.appendChild(notice);
   }
-  if (timing?.synthetic) {
+  let aiNote = null;
+  if (timing?.synthetic && slug === "mishkat") {
+    aiNote = document.createElement("div");
+    aiNote.className = "ai-note"; aiNote.dir = "rtl"; aiNote.lang = "ar";
+    aiNote.style.cssText = "font-size:6px;line-height:1.2;opacity:.55;text-align:center;margin:6px 0 0";
+    aiNote.textContent = timing.disclosure;
+  } else if (timing?.synthetic) {
     const notice = document.createElement("div");
     notice.className = "availability warn";
     notice.textContent = timing.disclosure || "Generated recitation; this report is omitted from the supplied original audiobook.";
@@ -3397,6 +3411,7 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
   par.className = "parallel" + (single ? " single" : "");
   par.append(meaningCol, arCol);
   wrap.appendChild(par);
+  if (aiNote) wrap.appendChild(aiNote);
 
 
   const rb = document.createElement("div"); rb.className = "refblock";
