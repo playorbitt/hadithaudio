@@ -41,7 +41,7 @@
     --dur-fade:420ms;
     --dur-highlight:260ms;
     --dur-view:450ms;
-    --ar-size:1.7rem; --en-size:1.05rem; --en-gloss-size:0.72rem; --ur-size:1.25rem; --en-lh:1.75; --ar-lh:2.35; --ur-lh:1.9; --wbw-gap:18px; --word-pad:6px;
+    --ar-size:1.7rem; --en-size:1.05rem; --en-gloss-size:0.72rem; --ur-size:1.25rem; --en-lh:1.7; --ar-lh:2.15; --ur-lh:2.1; --wbw-gap:18px; --word-pad:6px;
     --header-h:48px; --loc-h:44px;
   }
   :root[data-theme="dark"] {
@@ -399,7 +399,7 @@
     font-family:"Noto Nastaliq Urdu",serif !important;
     /* Urdu mode follows the Urdu size and line settings (it was fixed at .9rem, so the sliders did nothing). Nastaliq needs tall lines. */
     font-size:calc(var(--ur-size) * 1.2) !important;   /* the main reading text in Urdu mode */
-    line-height:calc(var(--ur-lh) * 1.45) !important;
+    line-height:calc(var(--ur-lh) * 1.3) !important;
     letter-spacing:0 !important;
     word-spacing:0 !important;
     margin:0;
@@ -849,12 +849,28 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
     #dock .dock-more-panel { max-height:56dvh; overflow-y:auto; }
   }
   #stage .ar-col { min-inline-size:0; }
-  #stage .arabic {
-    text-align:justify;
-    text-align-last:start;
-    text-justify:inter-word;
-    overflow-wrap:anywhere;
+  #stage .arabic { overflow-wrap:anywhere; }
+
+  /* ---------- Typography (2026-11-30): one place for rhythm and spacing ----------
+     Arabic/Urdu: never letter-spaced (it breaks the joins); right-aligned, not justified (browsers stretch the
+     spaces unevenly without kashida). Line height leaves room for vowel marks; Nastaliq needs the most.
+     English: comfortable measure (~70 characters), no lone last words. */
+  .arabic, .arabic .t, .urdu { letter-spacing:0; font-kerning:normal; font-feature-settings:"kern","liga","calt"; text-rendering:optimizeLegibility; }
+  #stage .arabic { text-align:start; text-align-last:auto; text-wrap:pretty; }
+  body[data-mode="receive"] #stage .arabic:not([lang="ur"]) { line-height:var(--ar-lh); word-spacing:.14em; }
+  body[data-mode="receive"] #stage .arabic span.w .t { line-height:inherit; }
+  body[data-wbw="en"] .arabic, body[data-wbw="ur"] .arabic, body[data-wbw="both"] .arabic { line-height:1.5; text-wrap:wrap; }   /* word boxes: plain wrapping packs rows fully */
+  @media (max-width:520px) {
+    body[data-wbw="en"] .arabic, body[data-wbw="ur"] .arabic, body[data-wbw="both"] .arabic { word-spacing:min(var(--wbw-gap), 8px); }
+    .arabic span.w .g-en { max-width:8em; }
   }
+  body[data-wbw="en"] .arabic span.w, body[data-wbw="ur"] .arabic span.w, body[data-wbw="both"] .arabic span.w { margin-block-end:.55rem; }
+  body[data-wbw="en"] .arabic span.w .t, body[data-wbw="ur"] .arabic span.w .t, body[data-wbw="both"] .arabic span.w .t { line-height:1.55; }
+  .arabic span.w .g-en { margin-top:1px; line-height:1.32; max-width:9.5em; text-wrap:balance; letter-spacing:.005em; }
+  .arabic span.w .g-ur { margin-top:2px; line-height:1.9; max-width:9em; text-wrap:balance; }
+  .english { max-inline-size:40em; text-wrap:pretty; letter-spacing:0; }
+  .urdu { text-wrap:pretty; word-spacing:.05em; }
+  .meaning-languages { gap:28px; }
 </style>
 <meta name="hadith-ui-version" content="sacred-2026-09-05">
 </head>
@@ -1595,9 +1611,9 @@ if (arSz === 2.1) arSz = 1.7;
 let urSz = store.get("ursz", 1.25);
 if (urSz === 0.8 || urSz === 1.15) urSz = 1.25;
 let spSz = store.get("spsz", 18);
-let arLine = store.get("arlh", 2.35);
-let enLine = store.get("enlh", 1.75);
-let urLine = store.get("urlh", 1.9);
+let arLine = store.get("arlh", 2.15); if (arLine === 2.35) arLine = 2.15;   // new defaults (2026-11-30); custom values stay
+let enLine = store.get("enlh", 1.7); if (enLine === 1.75) enLine = 1.7;
+let urLine = store.get("urlh", 2.1); if (urLine === 1.9) urLine = 2.1;
 let glossSz = store.get("glosssz", .85);
 let wordPad = store.get("wordpad", 6);
 let arFont = store.get("arfont", "scheherazade");
@@ -1659,7 +1675,7 @@ function applyFont(){
 });
 document.getElementById("arFont").onchange = e => { arFont = e.target.value; applyFont(); };
 document.getElementById("settingsReset").onclick = () => {
-  enSz = 1.05; arSz = 1.7; urSz = 1.25; spSz = 18; arLine = 2.35; enLine = 1.75; urLine = 1.9; glossSz = .85; wordPad = 6; arFont = "scheherazade"; applyFont();
+  enSz = 1.05; arSz = 1.7; urSz = 1.25; spSz = 18; arLine = 2.15; enLine = 1.7; urLine = 2.1; glossSz = .85; wordPad = 6; arFont = "scheherazade"; applyFont();
 };
 function applyTheme(t){
   document.documentElement.dataset.theme = t; store.set("theme", t);
@@ -2932,7 +2948,8 @@ function buildArabic(tokens, gloss, clickable, language="ar"){
     const s = document.createElement("span"); s.className = "w" + (run > 1 ? " w-unit" : "") + (language === "ur" && !Number.isFinite(first.start) ? " urdu-unspoken" : "");
     s.innerHTML = `<span class="t"></span><span class="g-en"></span><span class="g-ur"></span>`;
     if (first.estimated) s.title = "Approximate word timing";
-    s.querySelector(".t").textContent = text;
+    // The source writes ﷺ as a lone tatweel in places; show the ligature (the gloss says "may Allah bless him").
+    s.querySelector(".t").textContent = (text.trim() === "ـ" && /bless/i.test(g.en || "")) ? "ﷺ" : text;
     s.querySelector(".g-en").textContent = g.en || "";
     s.querySelector(".g-ur").textContent = g.ur || "";
     if (clickable && Number.isFinite(first.start)) {

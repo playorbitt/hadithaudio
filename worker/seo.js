@@ -78,11 +78,11 @@ export async function hadithPage(request, env, url, slug, n) {
   }
   if (READER_ONLY.has(slug)) {
     html = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="https://hadith.to/${slug}/${n}">`);
-    return new Response(request.method === 'HEAD' ? null : html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+    return new Response(request.method === 'HEAD' ? null : html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300, must-revalidate' } });
   }
   const h = await findHadith(env, slug, n);
   const name = COLLECTIONS[slug];
-  const headers = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' };
+  const headers = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300, must-revalidate' };
   if (!h) {
     html = html.replace('<head>', '<head>\n<meta name="robots" content="noindex">');
     return new Response(request.method === 'HEAD' ? null : html, { status: 404, headers });
