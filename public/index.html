@@ -3181,7 +3181,7 @@ async function plainUrduAudio(slug,n){
   const [data,urduText,times] = await Promise.all([jopt(slug + "/urdu/rows.json"),plainUrduText(slug,n),
     jopt(slug + "/urdu/times-" + Math.floor(Number(n)/100) + ".json")]);
   const row = data?.rows?.[n];
-  return row ? {audio:new URL(row[0],data.audioBase).href,segmentStart:0,segmentEnd:row[1],
+  return row ? {audio:new URL(row[0],data.audioBase).href,segmentStart:row[2] || 0,segmentEnd:row[1],
     tokens:urduText.split(/\s+/).filter(Boolean).map((text,i)=>{
       const time = times?.[n]?.[i];
       return time ? {id:"ur-"+i,text,start:time[0],end:time[1]} : {id:"ur-"+i,text};
