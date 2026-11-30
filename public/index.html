@@ -2329,8 +2329,10 @@ async function ensureOfficialTranslations(slug, n){
     cache.officialTranslation[key] = Promise.all([
       jopt(edition("eng")),
       jopt(edition("urd")),
-    ]).then(([en, ur]) => ({
-      en: en?.hadiths?.find(h => Number(h.hadithnumber) === Number(n))?.text || "",
+      // Muslim: Sunnah.com English for hadith hadith-api has no English for (added hadith, the introduction).
+      slug === "muslim" ? (cache.officialTranslation.muslimEn ||= jopt("translation/muslim-en.json")) : null,
+    ]).then(([en, ur, extra]) => ({
+      en: en?.hadiths?.find(h => Number(h.hadithnumber) === Number(n))?.text || extra?.[String(n)]?.en || "",
       ur: ur?.hadiths?.find(h => Number(h.hadithnumber) === Number(n))?.text || "",
     }));
   }
@@ -3248,6 +3250,7 @@ async function urduTiming(collection,book,n){
     })};
 }
 let muslimReferenceMapPromise;
+let muslimJoinedFrom = null;   // set when #muslim:n was redirected to the hadith n is joined with
 function muslimReferenceFor(n){
   muslimReferenceMapPromise ||= jgz("muslim/urdu/references.json.gz").catch(()=>({}));
   return muslimReferenceMapPromise.then(refs=>refs[String(n)] || null);
@@ -3373,6 +3376,13 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
     : state.book ? `${bookLabel(slug, state.book)} · ${shownN}` : shownN;
   wrap.innerHTML = `
     <div class="stage-head"><div class="collection">${col.en}</div><div class="ref">${reference}</div></div>`;
+  if (slug === "muslim" && muslimJoinedFrom) {
+    const joined = document.createElement("div");
+    joined.className = "availability";
+    joined.textContent = `Hadith ${muslimJoinedFrom} is joined with this hadith in the source text.`;
+    wrap.appendChild(joined);
+    muslimJoinedFrom = null;
+  }
   if (!audioAvailable && hasSyncedAudio) {
     const notice = document.createElement("div");
     notice.className = "availability warn";
@@ -3553,6 +3563,15 @@ async function showLanding(navToken = currentNavToken){
 function route(){
   const navToken = beginNavigation();
   const m = location.hash.match(/^#([a-z0-9-]+)(?::(\d+[a-z]?))?/i);
+  // #muslim:128 where the source joined 128 with a neighbouring hadith: open that hadith with a note.
+  if (m && m[1] === "muslim" && /^\d+$/.test(m[2] || "")) {
+    muslimReferenceFor(m[2]).then(r => {
+      if (navToken !== currentNavToken) return;
+      muslimJoinedFrom = r?.joinedWith ? m[2] : null;
+      openHadith("muslim", r?.joinedWith || m[2], navToken);
+    });
+    return;
+  }
   // #muslim:8a (a number with a letter) is a Sunnah.com number: open the matching hadith.
   if (m && m[1] === "muslim" && /[a-z]$/i.test(m[2] || "")) {
     muslimNumberForSunnah(m[2]).then(n => { if (navToken === currentNavToken) openHadith("muslim", n || m[2], navToken); });
