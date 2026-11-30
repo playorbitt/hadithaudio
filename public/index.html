@@ -161,8 +161,13 @@
   .setting-section.wide { grid-column:1 / -1; }
   .setting-section { background:var(--soft); border:1px solid var(--rule); border-radius:2px; padding:10px; }
   .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-  .site-intro { max-width:36rem; margin:.6rem auto 0; text-align:center; color:var(--muted); font-size:.88rem; line-height:1.65; }
-  .site-intro a { color:inherit; }
+  .site-intro { max-width:38rem; margin:.4rem auto 0; text-align:center; padding:0 16px; }
+  .site-intro .intro-title { font-size:1.45rem; line-height:1.3; font-weight:600; color:var(--ink); margin:0 0 .45rem; letter-spacing:-.01em; }
+  .site-intro .intro-text { color:var(--muted); font-size:.95rem; line-height:1.65; margin:0 auto .9rem; max-width:34rem; }
+  .site-intro .intro-stats { list-style:none; padding:0; margin:0 0 .7rem; display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem 1.4rem; color:var(--muted); font-size:.85rem; }
+  .site-intro .intro-stats b { color:var(--ink); font-weight:600; }
+  .site-intro .intro-about { color:var(--muted); font-size:.82rem; }
+  @media (max-width:520px) { .site-intro .intro-title { font-size:1.22rem; } .site-intro .intro-text { font-size:.9rem; } }
   .setting-section .setting-title { color:var(--faint); font-size:.66rem; text-transform:uppercase; letter-spacing:.08em; margin:0 0 9px; }
   .setting { display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:8px; min-width:0; font-size:.78rem; margin-top:12px; }
   .setting-section.wide { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:20px; }
@@ -913,7 +918,12 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
 <main id="landing" tabindex="-1">
   <div class="hero">
     <h1 class="hero-calligraphy"><span class="sr-only">hadith.to: read and listen to hadith in Arabic, English and Urdu</span></h1>
-    <p class="site-intro">A free library for reading and listening to hadith. The six major collections, Musnad Ahmad, Mishkat al-Masabih and more, with Arabic recitation that highlights each word as it is read, and English and Urdu meanings. <a href="/about/">About hadith.to</a></p>
+    <div class="site-intro">
+      <p class="intro-title">Every hadith, read aloud word by word.</p>
+      <p class="intro-text">Read and listen to Sahih al-Bukhari, Sahih Muslim, the Sunan, Musnad Ahmad and more, in Arabic with English and Urdu meanings. As the recitation plays, each Arabic word lights up.</p>
+      <ul class="intro-stats"><li><b>87,000+</b> hadith</li><li><b>22</b> collections</li><li><b>3</b> languages</li><li><b>Free</b>, no sign-up</li></ul>
+      <a class="intro-about" href="/about/">About hadith.to →</a>
+    </div>
   </div>
   <div class="resume" id="resume"></div>
   <div class="home-tabs" role="tablist" aria-label="Your library">
