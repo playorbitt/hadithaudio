@@ -41,7 +41,7 @@
     --dur-fade:420ms;
     --dur-highlight:260ms;
     --dur-view:450ms;
-    --ar-size:2.1rem; --en-size:1.05rem; --en-gloss-size:0.72rem; --ur-size:0.8rem; --en-lh:1.75; --ar-lh:2.35; --ur-lh:1.9; --wbw-gap:18px; --word-pad:6px;
+    --ar-size:1.7rem; --en-size:1.05rem; --en-gloss-size:0.72rem; --ur-size:1.25rem; --en-lh:1.75; --ar-lh:2.35; --ur-lh:1.9; --wbw-gap:18px; --word-pad:6px;
     --header-h:48px; --loc-h:44px;
   }
   :root[data-theme="dark"] {
@@ -398,7 +398,7 @@
   .arabic[lang="ur"], .arabic[lang="ur"] .t {
     font-family:"Noto Nastaliq Urdu",serif !important;
     /* Urdu mode follows the Urdu size and line settings (it was fixed at .9rem, so the sliders did nothing). Nastaliq needs tall lines. */
-    font-size:var(--ur-size) !important;
+    font-size:calc(var(--ur-size) * 1.2) !important;   /* the main reading text in Urdu mode */
     line-height:calc(var(--ur-lh) * 1.45) !important;
     letter-spacing:0 !important;
     word-spacing:0 !important;
@@ -1588,10 +1588,12 @@ const fmt = s => isNaN(s) ? "0:00" : `${Math.floor(s/60)}:${String(Math.floor(s%
 /* ---------- settings ---------- */
 /* Independent size axes — each control only writes its own CSS vars */
 let enSz = store.get("ensz", 1.05);
-let arSz = store.get("arsz", 2.1);
+// Balanced defaults (2026-11-30): Arabic was twice the English size. Old defaults move to the new ones; chosen sizes stay.
+let arSz = store.get("arsz", 1.7);
+if (arSz === 2.1) arSz = 1.7;
 // Urdu (Nastaliq) reads small at the old 0.8rem default; anyone still on that default gets the new one.
-let urSz = store.get("ursz", 1.15);
-if (urSz === 0.8) urSz = 1.15;
+let urSz = store.get("ursz", 1.25);
+if (urSz === 0.8 || urSz === 1.15) urSz = 1.25;
 let spSz = store.get("spsz", 18);
 let arLine = store.get("arlh", 2.35);
 let enLine = store.get("enlh", 1.75);
@@ -1657,7 +1659,7 @@ function applyFont(){
 });
 document.getElementById("arFont").onchange = e => { arFont = e.target.value; applyFont(); };
 document.getElementById("settingsReset").onclick = () => {
-  enSz = 1.05; arSz = 2.1; urSz = 1.15; spSz = 18; arLine = 2.35; enLine = 1.75; urLine = 1.9; glossSz = .85; wordPad = 6; arFont = "scheherazade"; applyFont();
+  enSz = 1.05; arSz = 1.7; urSz = 1.25; spSz = 18; arLine = 2.35; enLine = 1.75; urLine = 1.9; glossSz = .85; wordPad = 6; arFont = "scheherazade"; applyFont();
 };
 function applyTheme(t){
   document.documentElement.dataset.theme = t; store.set("theme", t);
