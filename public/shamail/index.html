@@ -169,7 +169,7 @@ preference('spacing','shamail-spacing',value=>document.documentElement.style.set
 preference('gloss','shamail-gloss',value=>document.documentElement.dataset.gloss=value);
 // Word meanings load after the page; only the text is redrawn when they arrive, so playback, seek and clock are untouched.
 let gloss=null;
-fetch('shamail-gloss.json').then(r=>r.ok?r.json():null).then(d=>{gloss=d;if(d&&records[index])drawText();}).catch(()=>{});
+fetch('shamail-gloss.json').then(r=>r.ok?r.json():null).then(d=>{gloss=d;if(d&&records[index])drawText(true);}).catch(()=>{});
 preference('font','shamail-font',value=>document.documentElement.style.setProperty('--reading-font',value));
 function setRate(){
   if(clip) player.defaultPlaybackRate=player.playbackRate=Number(get('speed').value)*clip.rate/.8;
@@ -205,7 +205,7 @@ function show(){
   drawText();
 }
 // Draws the hadith text and word meanings. Highlights are rebuilt here and refreshed on the next timeupdate.
-function drawText(){
+function drawText(keepHighlight){
   const row=records[index]; active=[]; followed=null;
   const box=get('text'); box.replaceChildren();
   if(!row.words.length) box.textContent='لم يُحدّد نص مستقل لهذا الرقم في النسخة المستخدمة.';
@@ -224,6 +224,8 @@ function drawText(){
       wrap.append(el,en,ur);box.append(wrap,' ');
     } else box.append(el,' ');
   }
+  // After a late redraw (meanings arriving while paused), light the word at the current position again.
+  if(keepHighlight&&clip)for(const w of active)w.el.classList.toggle('active',player.currentTime>=w.start&&player.currentTime<w.end);
 }
 async function play(start){
   try {player.currentTime=Math.max(clip.start,start);await player.play();}
