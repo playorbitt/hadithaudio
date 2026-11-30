@@ -1506,7 +1506,7 @@ const jgz = async (u) => {
 };
 const jopt = async (u) => { try { return await j(u); } catch { return null; } };
 /* Word glosses: compact pool + bundle per collection (gloss-compact/). */
-const COMPACT_GLOSS = new Set(["abudawud","bukhari","ibnmajah","malik","muslim","nasai","nawawi40","qudsi40","shahwaliullah40","tirmidhi"]);
+const COMPACT_GLOSS = new Set(["mishkat","darimi","al-adab-al-mufrad","riyad","umdat-al-ahkam","abudawud","bukhari","ibnmajah","malik","muslim","nasai","nawawi40","qudsi40","shahwaliullah40","tirmidhi"]);
 const compactGlossCache = {};
 function ensureCompactGloss(slug){
   if (!compactGlossCache[slug]) {
@@ -2426,6 +2426,8 @@ async function ensureBookOf(slug, bk){
   if (!cache.bookOf[slug]) cache.bookOf[slug] = {};
   if (!cache.bookOf[slug][bk]) cache.bookOf[slug][bk] = (slug === "al-ilmam" || (slug === "bulugh-al-maram" || slug === "al-lulu-wal-marjan" || slug === "al-muntaqa-ibn-al-jarud"))
     ? await jgz(`${slug}/book-${bk}.json.gz`) : await j(`${slug}/book-${bk}.json`);
+  // Words without an id get a fixed one, so word glosses can find them.
+  for (const h of cache.bookOf[slug][bk]?.hadith || []) (h.tokens || []).forEach((t, i) => { if (t && !t.id) t.id = `${slug}.${h.n}:${i + 1}`; });
   return cache.bookOf[slug][bk];
 }
 function bookForReport(idx, n){
