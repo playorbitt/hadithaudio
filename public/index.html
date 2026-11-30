@@ -2319,10 +2319,11 @@ async function ensureOfficialTranslations(slug, n){
     return { en:row?.en || "", ur:row?.ur || "" };
   }
   if (slug === "musnad-ahmad") {
-    if (!cache.officialTranslation[slug]) cache.officialTranslation[slug] = jopt("translation/musnad-ahmad.json");
-    const local = await cache.officialTranslation[slug];
-    const row = local?.translations?.find(item => Number(item.n) === Number(n));
-    return { en:row?.en || "", ur:row?.ur || "" };
+    // Hadith.to Translation (English), in files of 500 hadith: translation/musnad-ahmad-en/<n / 500>.json = {n: English}.
+    const part = Math.floor(Number(n) / 500), k = "ahmadEn" + part;
+    if (!cache.officialTranslation[k]) cache.officialTranslation[k] = jopt(`translation/musnad-ahmad-en/${part}.json`);
+    const en = (await cache.officialTranslation[k])?.[String(n)] || "";
+    return { en, ur:"", enBy: en ? "hadith.to" : "" };
   }
   if (!cache.officialTranslation[key]) {
     const edition = language => `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${language}-${slug}/${n}.json`;
@@ -3491,6 +3492,13 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
     const url = slug === "al-ilmam" ? "https://rawy.net/book/12105" : slug === "al-lulu-wal-marjan" ? "https://archive.org/details/al-lulu-wal-marjan-audio" : slug === "al-adab-al-mufrad" ? "https://archive.org/details/al-adab-al-mufrad-audio" : slug === "al-muntaqa-ibn-al-jarud" ? "https://archive.org/details/al-muntaqa-ibn-al-jarud-audio" : slug === "bulugh-al-maram" ? "https://rawy.net/book/17561" : "https://rawy.net/library";
     source.innerHTML = `<span class="lbl">Audio source</span><a href="${url}" target="_blank" rel="noopener">Rawy · مكتبة الراوي</a>`;
     rb.appendChild(source);
+  }
+  if (officialTranslation?.enBy === "hadith.to" && officialTranslation.en) {
+    // English written for hadith.to where no published English exists; labelled as AI-assisted.
+    const tr = document.createElement("div");
+    tr.className = "refrow";
+    tr.innerHTML = `<span class="lbl">Translation</span><span>Hadith.to Translation (AI-assisted, not yet reviewed by a scholar)</span>`;
+    rb.appendChild(tr);
   }
   rb.appendChild(copy);
   wrap.appendChild(rb);
