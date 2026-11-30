@@ -120,6 +120,13 @@ article{margin-top:1.8rem;padding-top:1.8rem;border-top:1px solid var(--rule)}
 #prev{right:max(.25rem,calc((100vw - 49rem)/2))}
 #next{left:max(.25rem,calc((100vw - 49rem)/2))}
 @media (max-width:49rem){article{padding-inline:1.85rem}}
+/* word meanings under each word (setting: both / en / ur / off) */
+.wg{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 .1em .55em}
+.wg .ge,.wg .gu{max-width:9em;color:var(--faint);text-align:center;white-space:normal}
+.wg .ge{font:400 calc(var(--size)*.36)/1.35 var(--ui);direction:ltr}
+.wg .gu{font:400 calc(var(--size)*.44)/1.9 "Noto Nastaliq Urdu",var(--face),serif;direction:rtl}
+:root[data-gloss=off] .wg{display:inline;margin:0}
+:root[data-gloss=off] .ge,:root[data-gloss=off] .gu,:root[data-gloss=ur] .ge,:root[data-gloss=en] .gu{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <main><header class="bar"><a class="brand" href="https://hadith.to/" dir="ltr">Hadith.to</a><div class="tools">
@@ -128,6 +135,7 @@ article{margin-top:1.8rem;padding-top:1.8rem;border-top:1px solid var(--rule)}
 <label>حجم الخط <input id="size" type="range" min="1.4" max="3" step=".1" value="2.1"></label>
 <label>تباعد الأسطر <input id="spacing" type="range" min="1.5" max="3" step=".1" value="2.2"></label>
 <label>الخط <select id="font"><option value="Scheherazade New">شهرزاد</option><option value="serif">خط تقليدي</option><option value="sans-serif">خط مبسّط</option></select></label>
+<label>معاني الكلمات <select id="gloss"><option value="both">English + اردو</option><option value="en">English</option><option value="ur">اردو</option><option value="off">إخفاء</option></select></label>
 </div></details></div></header>
 <h1 class="title">الشمائل المحمدية</h1><hr class="rule">
 <div class="locate"><select id="chapter-jump" aria-label="الباب"></select>
@@ -158,6 +166,10 @@ function preference(id,key,apply){
 preference('theme','shamail-theme',value=>document.documentElement.dataset.theme=value);
 preference('size','shamail-ar-size',value=>document.documentElement.style.setProperty('--size',value+'rem'));
 preference('spacing','shamail-spacing',value=>document.documentElement.style.setProperty('--reading-spacing',value));
+preference('gloss','shamail-gloss',value=>document.documentElement.dataset.gloss=value);
+// Word meanings load after the page; only the text is redrawn when they arrive, so playback, seek and clock are untouched.
+let gloss=null;
+fetch('shamail-gloss.json').then(r=>r.ok?r.json():null).then(d=>{gloss=d;if(d&&records[index])drawText(true);}).catch(()=>{});
 preference('font','shamail-font',value=>document.documentElement.style.setProperty('--reading-font',value));
 function setRate(){
   if(clip) player.defaultPlaybackRate=player.playbackRate=Number(get('speed').value)*clip.rate/.8;
@@ -190,15 +202,30 @@ function show(){
   jump.value=row.number;
   get('prev').disabled=index===0;
   get('next').disabled=index===records.length-1;
+  drawText();
+}
+// Draws the hadith text and word meanings. Highlights are rebuilt here and refreshed on the next timeupdate.
+function drawText(keepHighlight){
+  const row=records[index]; active=[]; followed=null;
   const box=get('text'); box.replaceChildren();
   if(!row.words.length) box.textContent='لم يُحدّد نص مستقل لهذا الرقم في النسخة المستخدمة.';
+  const meanings=new Map((gloss?.words?.[row.number]||[]).map(([i,v])=>[i,gloss.values[v]]));
+  let wordIndex=-1;
   for(const word of row.words){
+    wordIndex++;
     const timed=clip&&word.track===clip.track&&word.start!=null&&word.end!=null;
     const el=document.createElement(timed?'button':'span');
     el.className=timed?'word':'untimed';el.textContent=word.text;
     if(timed){const start=word.start*clip.rate,end=word.end*clip.rate;active.push({el,start,end});el.onclick=()=>play(start);}
-    box.append(el,' ');
+    const meaning=meanings.get(wordIndex);
+    if(meaning){
+      const wrap=document.createElement('span'),en=document.createElement('span'),ur=document.createElement('span');
+      wrap.className='wg';en.className='ge';ur.className='gu';en.textContent=meaning.en;ur.textContent=meaning.ur;
+      wrap.append(el,en,ur);box.append(wrap,' ');
+    } else box.append(el,' ');
   }
+  // After a late redraw (meanings arriving while paused), light the word at the current position again.
+  if(keepHighlight&&clip)for(const w of active)w.el.classList.toggle('active',player.currentTime>=w.start&&player.currentTime<w.end);
 }
 async function play(start){
   try {player.currentTime=Math.max(clip.start,start);await player.play();}
