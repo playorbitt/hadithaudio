@@ -16,7 +16,7 @@ ORIGIN = "https://hadith.to"
 COLLECTIONS = ("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik", "darimi", "musnad-ahmad",
                "mishkat", "riyad", "al-ilmam", "bulugh-al-maram", "al-lulu-wal-marjan", "al-muntaqa-ibn-al-jarud",
                "al-adab-al-mufrad", "umdat-al-ahkam")
-OTHER = ("/", "/jami/", "/shamail/", "/arabic-book.html?book=aqidah-tahawiyyah", "/arabic-book.html?book=alfiyyah-ibn-malik",
+OTHER = ("/", "/about/", "/jami/", "/shamail/", "/arabic-book.html?book=aqidah-tahawiyyah", "/arabic-book.html?book=alfiyyah-ibn-malik",
          "/ibn-khuzaymah.html")
 LIMIT = 50000
 

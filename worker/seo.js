@@ -107,5 +107,7 @@ export async function hadithPage(request, env, url, slug, n) {
     + `<h1>${esc(name)} ${esc(n)}</h1><p lang="ar" dir="rtl">${esc(h.arabic)}</p>`
     + (en ? `<p lang="en">${esc(en)}</p>` : '') + '</article>';
   html = html.replace(/<body([^>]*)>/, `<body$1>\n${block}`);
+  // One H1 per page: on a hadith page it is the hadith's name, so the site logo is not a heading there.
+  html = html.replace(/<h1 class="hero-calligraphy">[\s\S]*?<\/h1>/, '<div class="hero-calligraphy" aria-hidden="true"></div>');
   return new Response(request.method === 'HEAD' ? null : html, { status: 200, headers });
 }

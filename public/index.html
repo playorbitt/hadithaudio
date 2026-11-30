@@ -3,23 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Read, Listen &amp; Study Hadith</title>
+<title>Read &amp; Listen to Hadith in Arabic, English &amp; Urdu | hadith.to</title>
 <meta name="description" content="Read and listen to major hadith collections with synced Arabic recitation, word-level highlighting, and English and Urdu meanings.">
 <meta name="theme-color" content="#eef1f3">
 <meta name="color-scheme" content="light dark">
 <base href="/">
 <link rel="canonical" href="https://hadith.to/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://hadith.to/#website","url":"https://hadith.to/","name":"hadith.to","description":"A free library for reading and listening to hadith: Arabic text with recitation that highlights each word, and English and Urdu meanings.","inLanguage":["ar","en","ur"],"publisher":{"@id":"https://hadith.to/#org"}},{"@type":"Organization","@id":"https://hadith.to/#org","name":"hadith.to","url":"https://hadith.to/","logo":"https://hadith.to/favicon-stacked.png","sameAs":["https://github.com/playorbitt/hadithaudio"]}]}</script>
 <link rel="icon" href="/favicon-stacked.png?v=flat-gold" type="image/png" sizes="64x64">
 <link rel="icon" href="/favicon-stacked.svg?v=flat-gold" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="hadith.to">
-<meta property="og:title" content="Read, Listen &amp; Study Hadith">
+<meta property="og:title" content="Read &amp; Listen to Hadith in Arabic, English &amp; Urdu | hadith.to">
 <meta property="og:description" content="Major hadith collections with synced Arabic recitation, word-level highlighting, and English and Urdu meanings.">
 <meta property="og:url" content="https://hadith.to/">
 <meta property="og:image" content="https://hadith.to/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Read, Listen &amp; Study Hadith">
+<meta name="twitter:title" content="Read &amp; Listen to Hadith in Arabic, English &amp; Urdu | hadith.to">
 <meta name="twitter:description" content="Read and listen to hadith word by word in Arabic, English, and Urdu.">
 <meta name="twitter:image" content="https://hadith.to/social-card.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +29,7 @@
 <style>
   :root {
     --bg:#eef1f3; --bg-deep:#e3e8ec; --ink:#10131a; --ink-soft:#2a3038;
-    --muted:#5c646e; --faint:#8a929c;
+    --muted:#5c646e; --faint:#6b737c;
     --line:#c5cbc8; --soft:#e6eaed; --rule:#c5cbc8;
     --gold:#9a8450; --gold-soft:rgba(154,132,80,.35);
     --hl-bg:rgba(16,19,26,.036); --hl-ink:var(--ink);
@@ -54,7 +55,7 @@
   :root[data-theme="sepia"] {
     /* Quiet cool-warm wash — not cream/terracotta */
     --bg:#ebe8e2; --bg-deep:#e2ded6; --ink:#1c1a16; --ink-soft:#322f29;
-    --muted:#6a655c; --faint:#918a7e;
+    --muted:#6a655c; --faint:#736c61;
     --line:#c9c3b8; --soft:#e4e0d8; --rule:#c9c3b8;
     --gold:#8f7a4a; --gold-soft:rgba(143,122,74,.32);
     --hl-bg:rgba(28,26,22,.04); --hl-ink:var(--ink);
@@ -159,7 +160,10 @@
   .settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
   .setting-section.wide { grid-column:1 / -1; }
   .setting-section { background:var(--soft); border:1px solid var(--rule); border-radius:2px; padding:10px; }
-  .setting-section h3 { color:var(--faint); font-size:.66rem; text-transform:uppercase; letter-spacing:.08em; margin:0 0 9px; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .site-intro { max-width:36rem; margin:.6rem auto 0; text-align:center; color:var(--muted); font-size:.88rem; line-height:1.65; }
+  .site-intro a { color:inherit; }
+  .setting-section .setting-title { color:var(--faint); font-size:.66rem; text-transform:uppercase; letter-spacing:.08em; margin:0 0 9px; }
   .setting { display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:8px; min-width:0; font-size:.78rem; margin-top:12px; }
   .setting-section.wide { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:20px; }
   .setting-section.wide h3 { grid-column:1 / -1; }
@@ -879,19 +883,19 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
         <div class="settings-head"><strong>Reading appearance</strong><span>Saved on this device</span></div>
         <div class="settings-theme theme">Theme <button type="button" data-t="light" class="on" aria-pressed="true">Light</button><button type="button" data-t="sepia" aria-pressed="false">Sepia</button><button type="button" data-t="dark" aria-pressed="false">Dark</button></div>
         <div class="settings-grid">
-          <section class="setting-section"><h3>Arabic</h3>
+          <section class="setting-section"><p class="setting-title">Arabic</p>
           <div class="setting"><label for="arSize">Arabic size</label><input id="arSize" type="range" min="1.1" max="3.4" step="0.1"><output id="arSizeOut"></output></div>
           <div class="setting"><label for="arLine">Arabic lines</label><input id="arLine" type="range" min="1.55" max="3.2" step="0.05"><output id="arLineOut"></output></div>
           <div class="setting"><label for="wordGap">Space between words</label><input id="wordGap" type="range" min="4" max="96" step="2" aria-describedby="wordGapHint"><output id="wordGapOut"></output></div>
           <p id="wordGapHint" class="setting-hint">Gap between Arabic words in Reading and Study</p>
           </section>
-          <section class="setting-section"><h3>Translations</h3>
+          <section class="setting-section"><p class="setting-title">Translations</p>
           <div class="setting"><label for="enSize">English size</label><input id="enSize" type="range" min="0.9" max="1.7" step="0.05"><output id="enSizeOut"></output></div>
           <div class="setting"><label for="enLine">English lines</label><input id="enLine" type="range" min="1.35" max="2.35" step="0.05"><output id="enLineOut"></output></div>
           <div class="setting"><label for="urSize">Urdu size</label><input id="urSize" type="range" min="0.55" max="1.6" step="0.05"><output id="urSizeOut"></output></div>
           <div class="setting"><label for="urLine">Urdu lines</label><input id="urLine" type="range" min="1.35" max="2.6" step="0.05"><output id="urLineOut"></output></div>
           </section>
-          <section class="setting-section wide"><h3>Gloss chips</h3>
+          <section class="setting-section wide"><p class="setting-title">Gloss chips</p>
           <div class="setting"><label for="glossSize">Gloss size</label><input id="glossSize" type="range" min="0.5" max="1.2" step="0.05"><output id="glossSizeOut"></output></div>
           <div class="setting"><label for="wordPad">Word padding</label><input id="wordPad" type="range" min="3" max="16" step="1"><output id="wordPadOut"></output></div>
           </section>
@@ -908,7 +912,8 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
 
 <main id="landing" tabindex="-1">
   <div class="hero">
-    <h1 class="hero-calligraphy" aria-label="Hadith.to"></h1>
+    <h1 class="hero-calligraphy"><span class="sr-only">hadith.to: read and listen to hadith in Arabic, English and Urdu</span></h1>
+    <p class="site-intro">A free library for reading and listening to hadith. The six major collections, Musnad Ahmad, Mishkat al-Masabih and more, with Arabic recitation that highlights each word as it is read, and English and Urdu meanings. <a href="/about/">About hadith.to</a></p>
   </div>
   <div class="resume" id="resume"></div>
   <div class="home-tabs" role="tablist" aria-label="Your library">
@@ -926,7 +931,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
   <div class="saved-list" id="savedPanel" role="tabpanel" aria-labelledby="savedTab" hidden></div>
   <div class="saved-list" id="recentPanel" role="tabpanel" aria-labelledby="recentTab" hidden></div>
   <section class="search-page" id="searchPanel" aria-labelledby="searchTitle" hidden>
-    <h1 id="searchTitle">Find a passage.</h1>
+    <h2 id="searchTitle">Find a passage.</h2>
     <form id="searchForm" role="search">
       <label for="searchInput">Search hadith</label>
       <div class="search-field">
@@ -961,7 +966,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
     <p><strong>Forty-hadith audio.</strong> An-Nawawi’s Forty now uses a human Arabic recitation with synchronized full-text playback. The Forty Hadith Qudsi and Shah Waliullah’s Forty currently use synthetic audio with word timings.</p>
   </section>
   <footer class="site-footer">
-    <span>hadith.to</span>
+    <span>hadith.to · <a href="/about/">About</a></span>
     <a href="https://api.hadith.to/v1" target="_blank" rel="noopener">API &amp; developer documentation ↗</a>
   </footer>
 </main>
@@ -3591,7 +3596,7 @@ async function showLanding(navToken = currentNavToken){
   reader.classList.add("hidden");
   document.getElementById("landing").classList.remove("hidden");
   hideDock();
-  setPublicMetadata("Read, Listen & Study Hadith");
+  setPublicMetadata("Read & Listen to Hadith in Arabic, English & Urdu | hadith.to");
   renderResume();
   scrollTo(0, 0);
   dispatchEvent(new Event("hadith:landing"));

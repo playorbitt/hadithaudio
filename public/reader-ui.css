@@ -43,7 +43,7 @@ button:disabled{cursor:default;opacity:.45}
 .empty-shelf a{display:inline-block;margin-top:1rem;font-size:.875rem;text-decoration:underline;text-underline-offset:4px}
 .settings{max-height:calc(100dvh - 80px);overflow-y:auto}
 .settings-head strong{font-size:1.05rem}.settings-head span{font-size:.75rem}
-.setting-section h3{font-size:.75rem}.setting{font-size:.875rem}.setting output{font-size:.75rem}
+.setting-section .setting-title{font-size:.75rem}.setting{font-size:.875rem}.setting output{font-size:.75rem}
 .setting-hint{font-size:.75rem}.settings select,.settings-reset,.settings-theme{font-size:.875rem}
 .settings .theme button{cursor:pointer;padding:6px 10px;min-height:36px;border:1px solid var(--rule);border-radius:2px;font:inherit;font-weight:400;color:var(--muted);background:transparent}
 .settings .theme button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -74,7 +74,7 @@ body[data-focus=true] #stage{position:fixed;inset:0;z-index:44;max-width:none;ov
 body[data-focus=true] .reading-actions{position:relative}
 .focus-exit{position:fixed;top:12px;right:16px;z-index:60;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:inherit;font-size:.875rem;padding:8px 12px;min-height:40px;cursor:pointer}
 .ui-toast{position:fixed;z-index:90;left:50%;top:60px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:.875rem;border-radius:2px;box-shadow:0 4px 24px #0001}
-.search-page h1{font-size:2rem;font-weight:500;letter-spacing:-.025em;margin:1rem 0 1.5rem}
+.search-page h2{font-size:2rem;font-weight:500;letter-spacing:-.025em;margin:1rem 0 1.5rem}
 .search-field{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--ink);padding:12px 0}
 .search-field svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
 .search-field input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.125rem;line-height:1.7;outline:none}
@@ -103,7 +103,7 @@ body[data-home-panel=search] .brand{visibility:visible;pointer-events:auto}
  .setting label{white-space:normal}.settings-theme{flex-wrap:wrap}
  .stage-head{gap:12px}.stage-head .ref{max-width:60%}.stage{padding:2rem 1rem 4.5rem}
  .dock .time{font-size:.75rem;min-width:78px}.dock-more-panel{max-height:65dvh;overflow-y:auto}
- .reading-actions{gap:10px}.search-page h1{font-size:1.7rem}
+ .reading-actions{gap:10px}.search-page h2{font-size:1.7rem}
  .site-footer{align-items:flex-start}.site-footer a{max-width:220px;text-align:right}
  .shelf-filters{column-gap:17px;row-gap:0}.home-tabs{gap:27px}
 }

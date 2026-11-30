@@ -103,6 +103,11 @@ function cdnKey(path) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // Always HTTPS (search engines and browsers should never use the plain http:// site).
+    if (url.protocol === 'http:' && !url.hostname.endsWith('.workers.dev') && url.hostname !== 'localhost') {
+      url.protocol = 'https:';
+      return Response.redirect(url.toString(), 301);
+    }
     // API keys: signup + status pages, owner's approval page, keyed API calls (/k/{key}/v1/...).
     // Keyless /v1/hadith, /v1/audio, /v1/collections are rate limited by a Cloudflare rule (2 per 10 s per IP).
     if (url.pathname === '/api-key' || url.pathname.startsWith('/api-key/')) {
