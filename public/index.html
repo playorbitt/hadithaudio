@@ -3162,11 +3162,13 @@ function updateLanguageMenu(slug){
     };
   }
   const inUrduMode = supported && language === "ur";
+  // Mishkat, Darimi and Tirmidhi always show all their Urdu text, so the extra-text control would do nothing there.
+  const showMatanControl = inUrduMode && !["mishkat","darimi","tirmidhi"].includes(slug);
   const matanButton = document.getElementById("readerMatanToggle");
-  matanButton.hidden = !inUrduMode;
+  matanButton.hidden = !showMatanControl;
   matanButton.textContent = showUrduMatan ? "Hide extra Urdu text" : "Show extra Urdu text";
   const matanSetting = document.getElementById("urduMatanSetting");
-  matanSetting.hidden = !inUrduMode;
+  matanSetting.hidden = !showMatanControl;
 }
 document.getElementById("readerMatanToggle").addEventListener("click", () => {
   urduMatanToggle.checked = !urduMatanToggle.checked;
