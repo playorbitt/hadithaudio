@@ -41,7 +41,7 @@
     --dur-fade:420ms;
     --dur-highlight:260ms;
     --dur-view:450ms;
-    --ar-size:1.7rem; --en-size:1.05rem; --en-gloss-size:0.72rem; --ur-size:1.25rem; --en-lh:1.7; --ar-lh:2.15; --ur-lh:2.1; --wbw-gap:18px; --word-pad:6px;
+    --ar-size:1.7rem; --en-size:1.05rem; --en-gloss-size:0.72rem; --ur-size:1.25rem; --en-lh:1.7; --ar-lh:2.15; --ur-lh:2.1; --wbw-gap:8px; --word-pad:4px;
     --header-h:48px; --loc-h:44px;
   }
   :root[data-theme="dark"] {
@@ -861,12 +861,12 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
   body[data-mode="receive"] #stage .arabic span.w .t { line-height:inherit; }
   body[data-wbw="en"] .arabic, body[data-wbw="ur"] .arabic, body[data-wbw="both"] .arabic { line-height:1.5; text-wrap:wrap; }   /* word boxes: plain wrapping packs rows fully */
   @media (max-width:520px) {
-    body[data-wbw="en"] .arabic, body[data-wbw="ur"] .arabic, body[data-wbw="both"] .arabic { word-spacing:min(var(--wbw-gap), 8px); }
+    body[data-wbw="en"] .arabic, body[data-wbw="ur"] .arabic, body[data-wbw="both"] .arabic { word-spacing:min(var(--wbw-gap), 4px); }
     .arabic span.w .g-en { max-width:8em; }
   }
-  body[data-wbw="en"] .arabic span.w, body[data-wbw="ur"] .arabic span.w, body[data-wbw="both"] .arabic span.w { margin-block-end:.55rem; }
-  body[data-wbw="en"] .arabic span.w .t, body[data-wbw="ur"] .arabic span.w .t, body[data-wbw="both"] .arabic span.w .t { line-height:1.55; }
-  .arabic span.w .g-en { margin-top:1px; line-height:1.32; max-width:9.5em; text-wrap:balance; letter-spacing:.005em; }
+  body[data-wbw="en"] .arabic span.w, body[data-wbw="ur"] .arabic span.w, body[data-wbw="both"] .arabic span.w { margin-block-end:.2rem; }
+  body[data-wbw="en"] .arabic span.w .t, body[data-wbw="ur"] .arabic span.w .t, body[data-wbw="both"] .arabic span.w .t { line-height:1.4; }
+  .arabic span.w .g-en { margin-top:0; line-height:1.28; max-width:9em; text-wrap:balance; letter-spacing:.005em; }
   .arabic span.w .g-ur { margin-top:2px; line-height:1.9; max-width:9em; text-wrap:balance; }
   .english { max-inline-size:40em; text-wrap:pretty; letter-spacing:0; }
   .urdu { text-wrap:pretty; word-spacing:.05em; }
@@ -1610,12 +1610,12 @@ if (arSz === 2.1) arSz = 1.7;
 // Urdu (Nastaliq) reads small at the old 0.8rem default; anyone still on that default gets the new one.
 let urSz = store.get("ursz", 1.25);
 if (urSz === 0.8 || urSz === 1.15) urSz = 1.25;
-let spSz = store.get("spsz", 18);
+let spSz = store.get("spsz", 8); if (spSz === 18) spSz = 8;   // tighter word-by-word (2026-11-30); custom values stay
 let arLine = store.get("arlh", 2.15); if (arLine === 2.35) arLine = 2.15;   // new defaults (2026-11-30); custom values stay
 let enLine = store.get("enlh", 1.7); if (enLine === 1.75) enLine = 1.7;
 let urLine = store.get("urlh", 2.1); if (urLine === 1.9) urLine = 2.1;
 let glossSz = store.get("glosssz", .85);
-let wordPad = store.get("wordpad", 6);
+let wordPad = store.get("wordpad", 4); if (wordPad === 6) wordPad = 4;
 let arFont = store.get("arfont", "scheherazade");
 const AR_FONTS = {
   amiriQuran:'"Amiri Quran",Amiri,"Scheherazade New",serif',
@@ -1675,7 +1675,7 @@ function applyFont(){
 });
 document.getElementById("arFont").onchange = e => { arFont = e.target.value; applyFont(); };
 document.getElementById("settingsReset").onclick = () => {
-  enSz = 1.05; arSz = 1.7; urSz = 1.25; spSz = 18; arLine = 2.15; enLine = 1.7; urLine = 2.1; glossSz = .85; wordPad = 6; arFont = "scheherazade"; applyFont();
+  enSz = 1.05; arSz = 1.7; urSz = 1.25; spSz = 8; arLine = 2.15; enLine = 1.7; urLine = 2.1; glossSz = .85; wordPad = 4; arFont = "scheherazade"; applyFont();
 };
 function applyTheme(t){
   document.documentElement.dataset.theme = t; store.set("theme", t);
