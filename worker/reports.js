@@ -3,7 +3,7 @@
 // dashboard: Storage & Databases → D1 → hadith-reports → Console, e.g.
 //   SELECT * FROM reports WHERE status='open' ORDER BY created_at DESC;
 const COLLECTIONS = new Set([
-  'bukhari', 'muslim', 'abudawud', 'tirmidhi', 'nasai', 'ibnmajah', 'malik', 'darimi', 'musnad-ahmad',
+  'bukhari', 'muslim', 'abudawud', 'tirmidhi', 'nasai', 'ibnmajah', 'malik', 'darimi', 'musnad-ahmad', 'mishkat',
   'ibn-khuzaymah', 'al-ilmam', 'bulugh-al-maram', 'al-lulu-wal-marjan', 'al-muntaqa-ibn-al-jarud',
   'al-adab-al-mufrad', 'riyad', 'umdat-al-ahkam', 'nawawi40', 'qudsi40', 'shahwaliullah40', 'shamail',
 ]);
