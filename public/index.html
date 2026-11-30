@@ -1506,7 +1506,7 @@ const jgz = async (u) => {
 };
 const jopt = async (u) => { try { return await j(u); } catch { return null; } };
 /* Word glosses: compact pool + bundle per collection (gloss-compact/). */
-const COMPACT_GLOSS = new Set(["mishkat","darimi","al-adab-al-mufrad","riyad","umdat-al-ahkam","abudawud","bukhari","ibnmajah","malik","muslim","nasai","nawawi40","qudsi40","shahwaliullah40","tirmidhi"]);
+const COMPACT_GLOSS = new Set(["al-ilmam","bulugh-al-maram","al-lulu-wal-marjan","al-muntaqa-ibn-al-jarud","ibn-khuzaymah","mishkat","darimi","al-adab-al-mufrad","riyad","umdat-al-ahkam","abudawud","bukhari","ibnmajah","malik","muslim","nasai","nawawi40","qudsi40","shahwaliullah40","tirmidhi"]);
 // Musnad Ahmad is large, so its glosses are split into one file pair per book.
 const SPLIT_GLOSS = new Set(["musnad-ahmad"]);
 const compactGlossCache = {};
