@@ -18,6 +18,16 @@
   const audioLink = document.getElementById('audio-link');
   try { size.value = localStorage.getItem('malti:arabic-book-size') || '1.65'; } catch {}
   if (!size.value) size.value = '1.65';
+  // Word meanings: arabic-book-gloss/<book>.json when it exists ({values, words: [[position, value]]}).
+  const glossSelect = document.getElementById('gloss');
+  try { glossSelect.value = localStorage.getItem('malti:arabic-book-gloss') || 'both'; } catch {}
+  if (!glossSelect.value) glossSelect.value = 'both';
+  document.documentElement.dataset.gloss = glossSelect.value;
+  glossSelect.addEventListener('change', () => {
+    document.documentElement.dataset.gloss = glossSelect.value;
+    try { localStorage.setItem('malti:arabic-book-gloss', glossSelect.value); } catch {}
+  });
+  let meanings = new Map(), position = 0;
   function applySize() { book.style.setProperty('--book-size', size.value + 'rem'); }
   applySize();
   size.addEventListener('change', () => {
@@ -84,7 +94,13 @@
         element.dataset.start = word.start;
         timed.push({ start: word.start, end: word.end, element });
       }
-      container.append(element, ' ');
+      const meaning = meanings.get(position++);
+      if (meaning) {
+        const wrap = document.createElement('span'), en = document.createElement('span'), ur = document.createElement('span');
+        wrap.className = 'wg'; en.className = 'ge'; ur.className = 'gu';
+        en.textContent = meaning.en; ur.textContent = meaning.ur;
+        wrap.append(element, en, ur); container.append(wrap, ' ');
+      } else container.append(element, ' ');
     }
   }
   function paragraph(words) {
@@ -160,9 +176,26 @@
     audioLink.href = media;
     audioLink.hidden = false;
     play.disabled = false;
+    // The meanings are optional: start fetching them now, but never make the text wait for them.
+    const glossRequest = json('/arabic-book-gloss/' + encodeURIComponent(id) + '.json').catch(() => null);
     const data = await json(base + 'timings/' + encodeURIComponent(id) + '.json');
     render(data);
     status.textContent = '';
+    const gloss = await glossRequest;
+    if (!gloss?.words) return;
+    meanings = new Map(gloss.words.map(([i, v]) => [i, gloss.values[v]]));
+    if (gloss.note) {
+      // The meanings are machine-made: show their note with them (hidden when meanings are hidden).
+      const note = document.createElement('p');
+      note.className = 'gloss-note'; note.textContent = gloss.note;
+      book.before(note);
+    }
+    // Draw the text again with the meanings; keep the chapter the reader picked and the current word lit.
+    const picked = chapters.value;
+    book.replaceChildren(); chapters.replaceChildren(); timed.length = 0; active = undefined; position = 0;
+    render(data);
+    if (picked) chapters.value = picked;
+    highlight();
   }
   load().catch(() => { status.textContent = 'تعذّر تحميل الكتاب. حاول تحديث الصفحة.'; });
 })();
