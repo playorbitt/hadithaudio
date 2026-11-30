@@ -181,6 +181,12 @@
       json('/arabic-book-gloss/' + encodeURIComponent(id) + '.json').catch(() => null),
     ]);
     if (gloss?.words) meanings = new Map(gloss.words.map(([i, v]) => [i, gloss.values[v]]));
+    if (gloss?.note) {
+      // The meanings are machine-made: show their note with them (hidden when meanings are hidden).
+      const note = document.createElement('p');
+      note.className = 'gloss-note'; note.textContent = gloss.note;
+      book.before(note);
+    }
     render(data);
     status.textContent = '';
   }

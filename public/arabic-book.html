@@ -182,9 +182,10 @@
 .wg{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 .1em .5em}
 .wg .ge,.wg .gu{max-width:9em;color:var(--faint,#8a7f6e);text-align:center;white-space:normal}
 .wg .ge{font:400 calc(var(--book-size,1.65rem)*.4)/1.35 ui-sans-serif,system-ui,sans-serif;direction:ltr}
-.wg .gu{font:400 calc(var(--book-size,1.65rem)*.48)/1.9 "Noto Nastaliq Urdu",serif;direction:rtl}
+.wg .gu{font:400 var(--ur-size,1.15rem)/1.9 "Noto Nastaliq Urdu",serif;direction:rtl}
+.gloss-note{margin:0 0 1rem;font:400 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--faint,#8a7f6e);text-align:center;direction:ltr}
 :root[data-gloss=off] .wg{display:inline;margin:0}
-:root[data-gloss=off] .ge,:root[data-gloss=off] .gu,:root[data-gloss=ur] .ge,:root[data-gloss=en] .gu{display:none}
+:root[data-gloss=off] .ge,:root[data-gloss=off] .gu,:root[data-gloss=ur] .ge,:root[data-gloss=en] .gu,:root[data-gloss=off] .gloss-note{display:none}
 </style>
 </head>
 <body data-view="reader">

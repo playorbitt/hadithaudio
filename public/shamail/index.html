@@ -126,7 +126,8 @@ article{margin-top:1.8rem;padding-top:1.8rem;border-top:1px solid var(--rule)}
 .wg .ge{font:400 calc(var(--size)*.36)/1.35 var(--ui);direction:ltr}
 .wg .gu{font:400 calc(var(--size)*.44)/1.9 "Noto Nastaliq Urdu",var(--face),serif;direction:rtl}
 :root[data-gloss=off] .wg{display:inline;margin:0}
-:root[data-gloss=off] .ge,:root[data-gloss=off] .gu,:root[data-gloss=ur] .ge,:root[data-gloss=en] .gu{display:none}
+.gloss-note{margin:0 0 1rem;font:400 .74rem/1.5 var(--ui);color:var(--faint);text-align:center;direction:ltr}
+:root[data-gloss=off] .ge,:root[data-gloss=off] .gu,:root[data-gloss=ur] .ge,:root[data-gloss=en] .gu,:root[data-gloss=off] .gloss-note{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <main><header class="bar"><a class="brand" href="https://hadith.to/" dir="ltr">Hadith.to</a><div class="tools">
@@ -169,7 +170,7 @@ preference('spacing','shamail-spacing',value=>document.documentElement.style.set
 preference('gloss','shamail-gloss',value=>document.documentElement.dataset.gloss=value);
 // Word meanings load after the page; only the text is redrawn when they arrive, so playback, seek and clock are untouched.
 let gloss=null;
-fetch('shamail-gloss.json').then(r=>r.ok?r.json():null).then(d=>{gloss=d;if(d&&records[index])drawText(true);}).catch(()=>{});
+fetch('shamail-gloss.json').then(r=>r.ok?r.json():null).then(d=>{gloss=d;if(d?.note){const n=document.createElement('p');n.className='gloss-note';n.textContent=d.note;document.querySelector('article').before(n);}if(d&&records[index])drawText(true);}).catch(()=>{});
 preference('font','shamail-font',value=>document.documentElement.style.setProperty('--reading-font',value));
 function setRate(){
   if(clip) player.defaultPlaybackRate=player.playbackRate=Number(get('speed').value)*clip.rate/.8;
