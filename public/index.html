@@ -143,7 +143,8 @@
 
   /* Appearance panel overlays the content below the header. */
   .settings {
-    position:absolute; left:12px; right:12px; top:calc(100% + 8px);
+    /* Fixed to the screen: the header scrolls away, and an absolute panel opened after scrolling appeared above the screen. */
+    position:fixed; left:12px; right:12px; top:calc(var(--header-h) + 8px);
     max-width:42rem; margin-left:auto; margin-right:auto;
     background:var(--bg); border:1px solid var(--rule); border-radius:2px;
     z-index:55;
@@ -396,8 +397,9 @@
   .arabic { direction:rtl; font-family:var(--ar-font); font-size:var(--ar-size); line-height:var(--ar-lh); color:var(--ink); }
   .arabic[lang="ur"], .arabic[lang="ur"] .t {
     font-family:"Noto Nastaliq Urdu",serif !important;
-    font-size:.9rem !important;
-    line-height:2.8 !important;
+    /* Urdu mode follows the Urdu size and line settings (it was fixed at .9rem, so the sliders did nothing). Nastaliq needs tall lines. */
+    font-size:var(--ur-size) !important;
+    line-height:calc(var(--ur-lh) * 1.45) !important;
     letter-spacing:0 !important;
     word-spacing:0 !important;
     margin:0;
