@@ -1,6 +1,7 @@
 import { handleApi } from './api.js';
 import { handleReports } from './reports.js';
 import { checkKey, keyError, handleKeyPages, handleAdmin } from './keys.js';
+import { COLLECTIONS, hadithPage } from './seo.js';
 // Cloudflare Worker: serves the site from R2 and ports the Vercel bits
 // (/api/arabic-book-audio, now from R2, /h/:collection/:id redirects).
 const AUDIO = {
@@ -135,7 +136,10 @@ export default {
     }
     if (url.pathname === '/api/arabic-book-audio') return audio(request, env, url);
     const h = url.pathname.match(/^\/h\/([^/]+)\/([^/]+)\/?$/);
-    if (h) return Response.redirect(`${url.origin}/?c=${h[1]}&n=${h[2]}`, 308);
+    if (h) return Response.redirect(`${url.origin}/${h[1]}/${h[2]}`, 308);
+    // Clean hadith pages: /<collection>/<number> (see seo.js).
+    const hp = url.pathname.match(/^\/([a-z0-9-]+)\/(\d+[a-z]?)\/?$/i);
+    if (hp && COLLECTIONS[hp[1]]) return hadithPage(request, env, url, hp[1], hp[2]);
     return serve(request, env, url);
   },
 };

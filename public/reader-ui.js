@@ -55,7 +55,7 @@
     }
     refs.forEach(ref => {
       const row = document.createElement("div"); row.className = "saved-row";
-      const link = document.createElement("a"); link.href = `#${refKey(ref)}`;
+      const link = document.createElement("a"); link.href = `/${ref.slug}/${ref.n}`;
       const title = document.createElement("strong"); title.textContent = bySlug[ref.slug].en;
       const meta = document.createElement("small"); meta.textContent = `Hadith ${ref.n}`;
       link.append(title, meta); row.append(link);
@@ -78,7 +78,7 @@
     if(panel === "search") { renderSearch(); requestAnimationFrame(() => $("searchInput").focus()); }
   }
   document.querySelectorAll("[data-home-tab]").forEach(b => {
-    b.onclick = () => { location.hash = b.dataset.homeTab === "collections" ? "" : b.dataset.homeTab; };
+    b.onclick = () => { window.hadithGo(b.dataset.homeTab === "collections" ? "/" : "/#" + b.dataset.homeTab); };
     b.onkeydown = e => {
       const tabs = [...document.querySelectorAll("[data-home-tab]")]; let index = tabs.indexOf(b);
       if(e.key === "ArrowRight") index = (index + 1) % tabs.length;
@@ -95,9 +95,9 @@
     });
   }; });
   $("openSearch").innerHTML = svg("search"); $("openSaved").innerHTML = svg("bookmark");
-  $("openSearch").onclick = () => { location.hash = "search"; };
-  $("openSaved").onclick = () => { location.hash = "saved"; };
-  $("rtSaved").onclick = () => { setReaderToolsOpen(false); location.hash = "saved"; };
+  $("openSearch").onclick = () => { window.hadithGo("/#search"); };
+  $("openSaved").onclick = () => { window.hadithGo("/#saved"); };
+  $("rtSaved").onclick = () => { setReaderToolsOpen(false); window.hadithGo("/#saved"); };
   $("skipToContent").onclick = e => {
     e.preventDefault();
     const content = document.body.dataset.view === "reader" ? $("stage") : $("landing");
@@ -206,7 +206,7 @@
     if (end < words.length) element.append(" …");
   }
   function appendSearchRecord(record, language, arabicMatch, queryLength) {
-    const link = document.createElement("a"); link.className = "search-result"; link.href = `#${refKey(record)}`;
+    const link = document.createElement("a"); link.className = "search-result"; link.href = `/${record.slug}/${record.n}`;
     const reference = document.createElement("strong"); reference.textContent = `${bySlug[record.slug].en} · Hadith ${record.n}`;
     const arabic = document.createElement("p"); arabic.className = "ar"; arabic.lang = "ar"; arabic.dir = "rtl";
     appendArabicSnippet(arabic, record.arabic, arabicMatch, queryLength);
@@ -274,7 +274,7 @@
   addEventListener("hadith:rendered", decorateReader);
   addEventListener("keydown", e => {
     if(e.key === "Escape") closeFocus();
-    if(e.key === "/" && !e.metaKey && !e.ctrlKey && !e.target.closest("input,textarea,select,button,[contenteditable=true],dialog")) { e.preventDefault(); location.hash = "search"; }
+    if(e.key === "/" && !e.metaKey && !e.ctrlKey && !e.target.closest("input,textarea,select,button,[contenteditable=true],dialog")) { e.preventDefault(); window.hadithGo("/#search"); }
   });
   const language = store.get("meaningLanguage","en"); document.body.dataset.meaningLanguage = ["en","ur","both"].includes(language) ? language : "en";
   homePanel(); renderSaved(); decorateReader();

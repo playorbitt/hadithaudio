@@ -7,6 +7,7 @@
 <meta name="description" content="Read and listen to major hadith collections with synced Arabic recitation, word-level highlighting, and English and Urdu meanings.">
 <meta name="theme-color" content="#eef1f3">
 <meta name="color-scheme" content="light dark">
+<base href="/">
 <link rel="canonical" href="https://hadith.to/">
 <link rel="icon" href="/favicon-stacked.png?v=flat-gold" type="image/png" sizes="64x64">
 <link rel="icon" href="/favicon-stacked.svg?v=flat-gold" type="image/svg+xml" sizes="any">
@@ -274,6 +275,8 @@
   .shelf .meta { color:var(--faint); font-size:.74rem; margin-top:3px; font-weight:400; }
   .shelf .side { text-align:right; }
   /* Arabic classics sit with the reading library, before editorial notes. */
+  .ssr-hadith { max-width:46rem; margin:2rem auto; padding:0 16px; }
+  .ssr-hadith p[lang=ar] { font-family:var(--ar-font); font-size:1.4rem; line-height:1.9; }
   .arabic-classics { margin:2.1rem 0 0; }
   /* Arabic classics and Methodology belong to the Collections tab only, not Search, Saved or Recent. */
   body[data-home-panel]:not([data-home-panel="collections"]) .arabic-classics,
@@ -1076,7 +1079,21 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
 const SITE_ORIGIN = "https://hadith.to";
 const RECITATION_CDN = "https://cdn.hadith.to/recitation";
 const REPORTS_API = "https://api.hadith.to";
-function publicHadithUrl(slug, n){ return `${SITE_ORIGIN}/#${slug}:${n}`; }
+function publicHadithUrl(slug, n){ return `${SITE_ORIGIN}/${slug}/${n}`; }
+// Clean hadith URLs: /<slug>/<n>. go() changes the address without a reload and fires "hashchange" so every listener re-routes.
+const hadithPath = (slug, n) => `/${slug}/${n}`;
+function go(url, replace){
+  if (url === location.pathname + location.hash) { dispatchEvent(new Event("hashchange")); return; }
+  history[replace ? "replaceState" : "pushState"](null, "", url);
+  dispatchEvent(new Event("hashchange"));
+}
+window.hadithGo = go;
+function currentHadithRoute(){
+  const p = location.pathname.match(/^\/([a-z0-9-]+)\/(\d+[a-z]?)\/?$/i);
+  if (p) return [p[1], p[2]];
+  const h = location.hash.match(/^#([a-z0-9-]+)(?::(\d+[a-z]?))?/i);
+  return h ? [h[1], h[2]] : null;
+}
 function setPublicMetadata(title, slug=null, n=null){
   document.title = title;
   const url = slug && n ? publicHadithUrl(slug, n) : `${SITE_ORIGIN}/`;
@@ -1809,7 +1826,7 @@ function renderResume(){
     ? `${shortCollectionName(col)} · ${bookLabel(col.slug, r.book)} · ${r.n}`
     : `${shortCollectionName(col)} · ${r.n}`;
   box.style.display = "block";
-  box.innerHTML = `<a href="#${r.slug}:${r.n}"><div><div class="kicker">Continue reading</div><div class="title">${label}</div></div><div class="go">Resume →</div></a>`;
+  box.innerHTML = `<a href="${hadithPath(r.slug, r.n)}"><div><div class="kicker">Continue reading</div><div class="title">${label}</div></div><div class="go">Resume →</div></a>`;
 }
 
 /* ---------- landing ---------- */
@@ -1838,7 +1855,7 @@ for (const [filter, title, slugs] of collectionGroups) {
     (title === "Selections" && !collectionGroups.some(([, , members]) => members.includes(c.slug))));
   for (const c of collections) {
     const a = document.createElement("a");
-    a.href = c.href || (c.slug === "muslim" ? "#muslim:93" : `#${c.slug}:1`);
+    a.href = c.href || (c.slug === "muslim" ? "/muslim/93" : `/${c.slug}/1`);
     a.dataset.collection = c.slug;
     a.innerHTML = `
       <div>
@@ -1851,7 +1868,7 @@ for (const [filter, title, slugs] of collectionGroups) {
     grid.appendChild(a);
   }
 }
-document.getElementById("home").onclick = () => { location.hash = ""; };
+document.getElementById("home").onclick = e => { e.preventDefault?.(); go("/"); };
 
 /* ---------- audio engine (one sticky player) ---------- */
 const audio = new Audio(); audio.preload = "auto";
@@ -2062,7 +2079,7 @@ audio.addEventListener("ended", () => {
   const endedN = state.n;
   const next = state.nav?.next ?? null;
   const nextDistinct = next != null && String(next) !== String(endedN);
-  const alreadyAtNext = nextDistinct && location.hash === `#${endedSlug}:${next}`;
+  const alreadyAtNext = nextDistinct && String(currentHadithRoute()?.[0]) === String(endedSlug) && String(currentHadithRoute()?.[1]) === String(next);
   const canAdvance = Boolean(
     endedSlug && bySlug[endedSlug]?.audio && nextDistinct && !alreadyAtNext
   );
@@ -2482,9 +2499,7 @@ function neighborReport(list, n, dir){
 let state = { slug:null, n:null, book:null, seq:[], nav:{ prev:null, next:null } };
 
 function setHash(slug, n){
-  const next = `#${slug}:${n}`;
-  if (location.hash !== next) location.hash = next;
-  else route();
+  go(hadithPath(slug, n));
 }
 
 function fillCollectionJump(){
@@ -3583,8 +3598,15 @@ async function showLanding(navToken = currentNavToken){
 }
 
 function route(){
+  document.getElementById("ssrHadith")?.remove();   // server-rendered copy for search engines; the reader takes over
   const navToken = beginNavigation();
-  const m = location.hash.match(/^#([a-z0-9-]+)(?::(\d+[a-z]?))?/i);
+  // Home tabs (#search, #saved, #recent) live on the home page only.
+  if (/^#(search|saved|recent)$/.test(location.hash) && location.pathname !== "/") { history.replaceState(null, "", "/" + location.hash); }
+  // Old links (#slug:n) become clean paths.
+  const old = location.hash.match(/^#([a-z0-9-]+):(\d+[a-z]?)$/i);
+  if (old && bySlug[old[1]]) history.replaceState(null, "", hadithPath(old[1], old[2]));
+  const r = /^#(search|saved|recent)$/.test(location.hash) ? null : currentHadithRoute();
+  const m = r && [null, r[0], r[1]];
   // #muslim:128 where the source joined 128 with a neighbouring hadith: open that hadith with a note.
   if (m && m[1] === "muslim" && /^\d+$/.test(m[2] || "")) {
     muslimReferenceFor(m[2]).then(r => {
@@ -3608,10 +3630,22 @@ function route(){
   const c = q.get("c");
   const n = q.get("n");
   if (!c || !n || !/^[a-z0-9-]+$/i.test(c) || !/^\d+[a-z]?$/i.test(n)) return;
-  history.replaceState(null, "", `/#${c}:${n}`);
+  history.replaceState(null, "", `/${c}/${n}`);
 })();
 renderResume();
 addEventListener("hashchange", route);
+addEventListener("popstate", () => dispatchEvent(new Event("hashchange")));
+// Same-site links to hadith pages, the home page and its tabs: change the address without a reload.
+document.addEventListener("click", e => {
+  const a = e.target.closest?.("a[href]");
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank") return;
+  const u = new URL(a.href, location.href);
+  if (u.origin !== location.origin) return;
+  const hadith = /^\/[a-z0-9-]+\/\d+[a-z]?\/?$/i.test(u.pathname) && bySlug[u.pathname.split("/")[1]];
+  const home = u.pathname === "/" && (!u.hash || /^#(search|saved|recent)$/.test(u.hash));
+  if (!hadith && !home) return;
+  e.preventDefault(); go(u.pathname + u.hash);
+});
 route();
 </script>
 <script src="/arabic-word-library.js?v=2" defer></script>
