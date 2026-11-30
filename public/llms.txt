@@ -14,4 +14,3 @@ Hadith pages use the address https://hadith.to/<collection>/<number>, for exampl
 ## Developers
 
 - [hadith.to API](https://api.hadith.to/v1): texts and audio
-- [Source code](https://github.com/playorbitt/hadithaudio)
