@@ -1530,6 +1530,13 @@ async function getGloss(slug, n){
     return { ...report.meta, glosses };
   } catch { return null; }
 }
+/* Sunnah.com book/hadith numbers for the footer link (sunnah-ref/<slug>.json, from hadith-api reference data). */
+const SUNNAH_REF = new Set(["bukhari", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik"]);
+const sunnahRefCache = {};
+async function sunnahRef(slug, n){
+  if (!sunnahRefCache[slug]) sunnahRefCache[slug] = jopt(`sunnah-ref/${slug}.json`);
+  return (await sunnahRefCache[slug])?.[String(n)] || null;
+}
 const fmt = s => isNaN(s) ? "0:00" : `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 
 /* ---------- settings ---------- */
@@ -3429,6 +3436,12 @@ async function openBookHadith(slug, n, navToken = currentNavToken){
   a.textContent = slug === "muslim" && muslimRef?.sunnah ? `${slug}:${n} · Sunnah.com ${muslimRef.sunnah}`
     : slug === "muslim" && Array.isArray(muslimInbook) ? `${slug}:${n} · Book ${muslimInbook[0]}, Hadith ${muslimInbook[1]}`
     : `${slug}:${n}`;
+  if (SUNNAH_REF.has(slug)) sunnahRef(slug, n).then(p => {
+    if (!p || !a.isConnected) return;
+    const [book, num] = p.split("/");
+    a.href = `https://sunnah.com/${slug}/${p}`;
+    a.textContent = `${slug}:${n} · Sunnah.com Book ${book}, Hadith ${num}`;
+  });
   row.appendChild(a); rb.appendChild(row);
   if (!gloss) {
     const pend = document.createElement("div"); pend.className = "refrow";
