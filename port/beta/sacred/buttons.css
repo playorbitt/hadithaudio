@@ -1,0 +1,274 @@
+/* ---------- hadith.to buttons ---------- */
+/* Square buttons with thin lines. The selected one gets a small diamond. Play is an octagon. */
+svg{stroke-width:1.4;stroke-linecap:square;stroke-linejoin:miter}
+svg .f,svg.f{stroke:none}
+.ic{width:36px;height:36px;border:0;border-radius:2px;color:var(--ink)}
+.ic svg{width:18px;height:18px}
+.ic.on{background:none;color:var(--ink)}
+.ic.on::before,#tabs a[aria-current]::before,.tiles a[aria-current]::before{content:"";position:absolute;left:50%;bottom:-1px;width:5px;height:5px;margin-left:-2.5px;background:currentColor;transform:rotate(45deg)}
+.pill{height:32px;min-width:0;padding:0 12px;border:1px solid var(--line2);border-radius:2px;font-weight:500;font-size:12.5px;letter-spacing:.02em}
+.pill small{font-size:8px}
+.btn{min-height:44px;padding:0 22px;border-radius:2px;font-size:15px;font-weight:500;letter-spacing:.01em}
+.btn.ghost{box-shadow:inset 0 0 0 1px var(--line2)}
+.nav{width:44px;height:44px;border-radius:2px;background:var(--bg)!important;box-shadow:inset 0 0 0 1px var(--line2)}
+.nav svg{width:20px;height:20px}
+.seek{border-radius:2px;background:none;box-shadow:inset 0 0 0 1px var(--line2)}
+#top .acct{border-radius:2px;background:none}
+.tiles a{border-radius:2px;background:none;box-shadow:inset 0 0 0 1px var(--line);position:relative;font-weight:400}
+.tiles a[aria-current]{background:none;color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--ink)}
+:is(#menu,#drop,#panel,#card,dialog,#modal){border-radius:2px!important;box-shadow:0 0 0 1px var(--line2),0 12px 32px #0000001a}
+:is(#menu .mi,#drop .hit,#drop label,#panel form,#panel .box,#panel textarea,.seg,.togs,.tog,.seg button,.themes button,.sample,#picker .books button){border-radius:2px!important}
+.seg button[aria-pressed=true]{background:none;color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--ink)}
+.themes [aria-pressed=true]{background:none;box-shadow:inset 0 0 0 1px var(--ink)}
+.sw{border-radius:2px;transform:rotate(45deg) scale(.78)}
+#picker .books button[aria-current]{background:none;color:var(--ink);font-weight:700;box-shadow:inset 2px 0 var(--ink)}
+.tog input{border-radius:2px}.tog input::after{border-radius:1px}
+#tabs a{position:relative}
+#tabs a[aria-current]::before{top:2px;bottom:auto}
+#card .dot,.hbar .dot{border-radius:2px;transform:rotate(45deg) scale(.82)}
+#menu .colors button{border-radius:2px;transform:rotate(45deg) scale(.86)}
+#menu:has(.colors){border-radius:2px}
+
+/* Play: an octagon */
+:is(#tp,#pp){isolation:isolate;background:none!important;border-radius:0!important;box-shadow:none!important;color:var(--on-invert)!important}
+:is(#tp,#pp)::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--invert);clip-path:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%)}
+@media(min-width:640px){#player #pp{width:44px;height:44px}#player #pp svg{width:18px;height:18px}}
+#player .ic:not(#pp) svg{width:22px;height:22px}
+#player .ten{font-weight:500}
+@media(hover:hover){
+  :is(.ic,.pill,.nav):not(#tp,#pp):hover{background:var(--fill)!important}
+  :is(#tp,#pp):hover::before{opacity:.85}
+}
+
+/* ---------- one quiet bar ---------- */
+/* Every control in the header and toolbar is the same height, with no outline or fill until pointed at. */
+:is(#top,#toolbar) :is(.ic,.pill){height:36px;min-width:36px;border:0;box-shadow:none;background:none}
+:is(#top,#toolbar) .pill{padding:0 10px;font-size:13px;font-weight:600;letter-spacing:.04em}
+#top .acct{width:36px;height:36px;margin-left:0}
+.seek{height:36px;padding:0 4px;border-radius:0;background:none;box-shadow:inset 0 -1px var(--line2);font-size:15px}
+.seek.empty{color:var(--ink2)}
+.seek:focus-visible{outline-offset:4px}
+#toolbar .place{padding:0 6px;font:400 17px/24px var(--serif);letter-spacing:0;gap:8px}
+#toolbar .place small{font-size:0;width:6px;height:6px;border:solid currentColor;border-width:0 1.4px 1.4px 0;transform:translateY(-2px) rotate(45deg)}
+#toolbar{border-top:0!important;box-shadow:inset 0 -1px var(--line)}
+#top{box-shadow:none}
+@media(min-width:992px){#top{box-shadow:inset 0 -1px var(--line)}}
+.par-head .pill{height:32px;border:0;box-shadow:inset 0 -1px var(--line2);padding:0 6px;font-weight:600;letter-spacing:.04em}
+
+/* ---------- one rule everywhere: thin lines, no filled boxes ---------- */
+/* Selected things are shown by weight and a line, never by a coloured block. */
+
+/* Bottom bar on tablets and phones: square and flat, the diamond sits inside the bar */
+#tabs{border-radius:2px!important;box-shadow:0 0 0 1px var(--line2)!important;background:var(--bg)!important;backdrop-filter:none!important}
+@media(max-width:639px){#tabs{border-radius:0!important;box-shadow:inset 0 1px var(--line2)!important}}
+#tabs a[aria-current]::before{top:6px}
+
+/* Home: number, English name with its count beneath, Arabic name */
+.index{list-style:none;padding:0;counter-reset:n}
+.index a{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;column-gap:16px;row-gap:2px;counter-increment:n}
+.index a::before{content:counter(n);grid-row:1/3;color:var(--ink2);font:400 13px/1 var(--sans);font-variant-numeric:tabular-nums}
+.index span:first-child{grid-column:2;grid-row:1;align-self:end}
+.index small{grid-column:2;grid-row:2;align-self:start;text-align:left}
+.index span:last-child{grid-column:3;grid-row:1/3}
+@media(max-width:639px){.index a{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);column-gap:10px}.index small{grid-column:2;grid-row:2}}
+
+/* Hadith numbers in the book list */
+.tiles a,#picker .tiles a,#drop .tiles a{height:48px;background:none!important;box-shadow:inset 0 0 0 1px var(--line);font-size:15px;font-weight:400}
+.tiles a[aria-current],#picker .tiles a[aria-current]{box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
+#picker .books,#picker .books .colname{background:var(--bg)}
+#picker .books{box-shadow:inset -1px 0 var(--line2)}
+#picker .pane h2,#picker .ph h2{font:400 24px/32px var(--serif);letter-spacing:0}
+
+/* Settings: plain rows with lines between them */
+.seg,.togs{gap:0;border-radius:0!important;box-shadow:inset 0 0 0 1px var(--line2)}
+.seg button{background:none;border-radius:0!important}
+.seg button+button{box-shadow:inset 1px 0 var(--line2)}
+.seg button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ink)}
+.tog{background:none;border-radius:0!important;min-height:52px}
+.tog+.tog,.togs>*+*{box-shadow:inset 0 1px var(--line2)}
+.tog input{width:44px;height:24px;background:none;box-shadow:inset 0 0 0 1px var(--ink2)}
+.tog input::after{left:3px;top:3px;width:18px;height:18px;background:var(--ink2)}
+.tog input:checked{background:none;box-shadow:inset 0 0 0 1px var(--ink)}
+.tog input:checked::after{background:var(--ink);transform:translateX(20px)}
+.sample{background:none;box-shadow:inset 0 1px var(--line2)}
+.themes button{padding:10px 4px}
+
+/* Today and compare: one plain button style */
+.btn.red{min-height:36px;padding:0 12px;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2);font-size:13px;font-weight:500}
+.day{border:0;padding:0}
+.day .btn:not(.red){width:auto}
+.day blockquote{border-left:1px solid var(--ink)}
+
+/* Search: a plain list of collections and results */
+.filters{gap:0}
+.filters button{min-height:44px;padding:0 4px;background:none!important;color:var(--ink2);box-shadow:inset 0 -1px var(--line);font-size:14px}
+.filters [aria-pressed=true],.filters [aria-pressed=true] small{background:none!important;color:var(--ink)!important;font-weight:700}
+.filters [aria-pressed=true]{box-shadow:inset 2px 0 var(--ink),inset 0 -1px var(--line)}
+.item-card,a.item-card{border:0;border-radius:0;background:none!important;box-shadow:inset 0 -1px var(--line2);padding:20px 4px;margin:0}
+.wide .item-card{box-shadow:inset 0 -1px var(--line2)}
+
+/* Side menu: current page marked with a line, not a grey block */
+#side a.item,#side button.item{border-radius:2px}
+#side .item[aria-current=page],:root[data-theme=dark] #side .item[aria-current=page]{background:none;color:var(--ink);font-weight:700;box-shadow:inset 2px 0 var(--ink)}
+:root[data-side=rail] #side .item[aria-current=page]{box-shadow:none}
+@media(hover:hover){#side .item:not([aria-current]):hover{background:var(--fill)}}
+#tabs a[aria-current]::before{top:auto!important;bottom:5px!important}
+@media(max-width:991px){.filters{border:0!important;border-radius:0!important;box-shadow:inset 0 -1px var(--line2)}.filters button{box-shadow:none;padding:0 10px}.filters [aria-pressed=true]{box-shadow:inset 0 -2px var(--ink)}}
+
+/* Recents: title on one line, collection and number underneath */
+#side .recent a.item{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:44px;padding:6px 12px;line-height:18px}
+#side .recent span:first-of-type,#side .recent small{display:block;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext;text-align:start}
+#side .recent small{color:var(--ink3);font-size:11px;line-height:15px}
+
+/* Selected hadith: one thin line beside it, no underlines */
+.hadith.sel .c{border-bottom:0!important}
+.hadith.sel::before{content:"";position:absolute;left:-16px;top:4px;bottom:4px;width:2px;background:var(--ink)}
+.par .hadith.sel::before{top:24px;bottom:24px}
+@media(max-width:639px){.hadith.sel::before{left:-10px}}
+
+/* ---------- the remaining pages, in the same plain style ---------- */
+/* Explore panel */
+#panel .box{border:0;border-radius:0;padding:12px 0;box-shadow:inset 0 -1px var(--line2)}
+#panel .row{min-height:44px}
+#panel .tiles a{height:36px;font-size:13px}
+.chips a,.sec>.chips a{padding:0;border-radius:0;background:none!important;font-size:13px;font-weight:500;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+.chips{gap:4px 16px}
+
+/* Collections page: rows with lines, languages as plain words */
+.colls{gap:0 40px;border-top:1px solid var(--ink)}
+.colls a{height:auto;padding:16px 4px;border:0;border-radius:0;box-shadow:inset 0 -1px var(--line2)}
+.colls b{font:400 17px/24px var(--serif)}
+.colls .arname{font-size:19px}
+.tags{gap:0;margin-top:6px}
+.tags span{padding:0;border-radius:0;background:none;color:var(--ink2);font-size:12px;line-height:18px}
+.tags span+span::before{content:"·";margin:0 7px;color:var(--line2)}
+
+/* Languages: fits a phone, numbers in a plain grid */
+.langs{gap:0;border-top:1px solid var(--ink)}
+.langs li{padding:20px 4px;border-radius:0;background:none;box-shadow:inset 0 -1px var(--line2);min-width:0}
+.langs dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px 24px}
+.langs dt{font-size:12px;line-height:16px}
+.langs dd{font:400 22px/30px var(--serif);font-variant-numeric:lining-nums}
+.langs h2,.langs b{font:600 16px/24px var(--sans)}
+
+/* Help: quiet questions with a thin arrow */
+.info summary{display:flex;align-items:center;gap:12px;padding:16px 4px;font-weight:500;font-size:16px;line-height:24px;list-style:none}
+.info summary::-webkit-details-marker{display:none}
+.info summary::before{content:"";flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 1.4px 1.4px 0;transform:rotate(-45deg);transition:transform .15s}
+.info details[open] summary::before{transform:rotate(45deg)}
+.btn.soft{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+
+/* Library: the highlight colour as a small diamond */
+.lib .dot{width:10px;height:10px;border-radius:0;transform:rotate(45deg)}
+.lib b{font-weight:600}
+#panel .ic.on::before{display:none}
+.lib .dot{border-radius:0!important}
+
+/* Note about a collection, under its title */
+.colnote{max-width:620px;margin:28px auto 8px;text-align:center}
+.colnote p{font:400 16px/27px var(--serif);color:var(--ink)}
+.colnote .fine{margin-top:10px;font:400 12px/18px var(--sans);color:var(--ink2)}
+.colnote a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:639px){.colnote{text-align:start}.colnote p{font-size:15px;line-height:25px}}
+
+/* Chapter name in the other language, and the AI tag */
+.alt{display:block;margin-top:2px;color:var(--ink2);font-size:13px;line-height:20px;font-weight:400}
+.alt[lang=ar]{font:400 16px/26px var(--ar)}
+.ai{display:inline-block;margin-inline-start:6px;padding:0 3px;border:1px solid var(--line2);border-radius:2px;color:var(--ink2);font:500 9px/13px var(--sans);font-style:normal;letter-spacing:.04em;vertical-align:.2em}
+#picker .books button .alt{font-size:12px;line-height:18px}
+#picker .books button .alt[lang=ar]{font-size:15px;line-height:24px}
+@media(max-width:991px){#picker .books button{font-size:16px;line-height:22px;font-weight:500;padding:10px 16px}#picker .books button[aria-current]{font-weight:700}}
+.ai{display:none!important}
+.colnote .fine{display:none!important}
+
+/* ---------- one language at a time ---------- */
+.alt{display:none!important}
+.index{direction:inherit}
+.index a{grid-template-columns:28px minmax(0,1fr)}
+.index .nm{grid-column:2;grid-row:1;align-self:end;font:400 17px/24px var(--serif);text-align:start}
+.index small{grid-column:2;grid-row:2;text-align:start}
+:root:not([data-ui=en]) .index .nm{font-size:22px;line-height:34px}
+:root:not([data-ui=en]) .colnote p{font:400 18px/32px var(--ar)}
+:root[data-ui=ur] .colnote p{font:400 17px/2.2 "Noto Nastaliq Urdu",serif}
+.colls .arname{display:none}
+@media(max-width:639px){.index a{grid-template-columns:22px minmax(0,1fr)}.index .nm{font-size:16px}:root:not([data-ui=en]) .index .nm{font-size:20px}}
+
+/* Reading choices a book does not have yet: shown, but quiet */
+#menu .mi:disabled{opacity:.45;cursor:default;flex-wrap:wrap}
+#menu .mi small{display:block;width:100%;font-size:12px;line-height:16px;color:var(--ink2)}
+
+/* Home list: one name per row, sitting beside its number, in either direction */
+.index a span.nm{grid-column:2;grid-row:1;text-align:start}
+
+/* The calligraphy is the front page's one picture: give it room */
+.front .mark{width:208px}
+@media(max-width:639px){.front .mark{width:160px}}
+
+/* Home list as a printed contents page: number, name, and the count at the far edge */
+.index a{grid-template-columns:28px minmax(0,1fr) auto;grid-template-rows:auto;align-items:center;min-height:68px}
+.index a::before{grid-row:1}
+.index a span.nm{grid-column:2;grid-row:1;align-self:center}
+.index a small{grid-column:3;grid-row:1;align-self:center;text-align:end;font-size:13px}
+:root[data-ui=ar] .index a::before{content:counter(n,arabic-indic)}
+:root[data-ui=ur] .index a::before{content:counter(n,persian)}
+@media(max-width:639px){.index a{grid-template-columns:22px minmax(0,1fr) auto;min-height:60px}.index a small{grid-column:3;grid-row:1}}
+
+/* A collection's books read down each column, as in a printed contents page, in either direction */
+.sec ol{display:block;columns:2 300px;column-gap:56px}
+.sec li{break-inside:avoid}
+
+/* ---------- Home in one measure ---------- */
+/* Calligraphy, then the three ways in, then where you were, then the books. Everything shares one width. */
+.front{display:flex;flex-direction:column;align-items:center;width:min(720px,100% - 48px)}
+.front .mark{order:1}.front .orn:first-of-type{order:2;margin-bottom:24px}
+.front .go{order:3;margin:0}
+.front .lately{order:4;width:100%;margin:16px 0 0}
+.front .orn:last-of-type{order:5;margin:40px auto}
+.front .index{order:6;width:100%}
+.lately:empty{display:none}
+.lately a{min-height:52px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line2);font:400 15px/22px var(--serif)}
+.lately li:first-child a{border-top:1px solid var(--line2)}
+.lately small{font:400 12px/16px var(--sans)}
+/* The footer is a quiet line, not a second home page */
+#foot .about p,#foot .tools,#foot .in>div:not(.about):not(.end){display:none}
+#foot .in{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px;width:min(720px,100% - 48px);margin:0 auto;padding:32px 0}
+#foot .end{border:0;padding:0;margin:0}
+#foot .in>nav:not(:last-child){display:none}
+#foot .in>nav:last-child{display:flex;flex-wrap:wrap;gap:0 24px}
+#foot .in>nav :is(h2,h3,h4,b,strong){display:none}
+#foot .in>nav a{font-size:13px;min-height:44px;display:inline-flex;align-items:center}
+#foot>.end{display:flex;justify-content:space-between;gap:16px;width:min(720px,100% - 48px);margin:0 auto;padding:16px 0 32px;border-top:1px solid var(--line2);font-size:12px;color:var(--ink2)}
+#foot .in>nav:last-child :is(ul,ol,div){display:flex;flex-wrap:wrap;gap:0 24px;margin:0;padding:0;list-style:none}
+
+/* A book's own summary, above the plain count line */
+.bk-about{margin:0 0 10px;font:400 16px/26px var(--serif)}
+:root:not([data-ui=en]) .bk-about{font-size:18px;line-height:32px}
+
+/* Home: the books on shelves, numbered straight through */
+.front .shelves{order:6;width:100%;counter-reset:n}
+.front .index{counter-reset:none;border-top:1px solid var(--ink)}
+.shelf+.shelf{margin-top:40px}
+.shelf h2{margin:0 0 12px;font:600 12px/16px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);text-align:start}
+:root:not([data-ui=en]) .shelf h2{font-size:15px;line-height:22px;letter-spacing:0;text-transform:none}
+
+/* ---------- one voice across pages ---------- */
+/* Every page title is the same quiet serif, centred, with the diamond under it, as on the reader and the collections. */
+.day>h1,.bar h1,.search>h1,.info>h1,.page>h1:first-child{font:400 30px/38px var(--serif);text-align:center;margin-bottom:8px}
+.bar{justify-content:center;position:relative}
+.bar>:not(h1){position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%)}
+.day h2,.page>h2,.info h2{font:400 21px/28px var(--serif);text-align:center;margin:48px 0 16px}
+/* Translations under a hadith read in the same serif as the reader */
+.day blockquote,.day .en,.day p.t,.item-card p{font-family:var(--serif)}
+/* A collection's books: the same serif rows as the Home list */
+.sec li a{font:400 16px/24px var(--serif)}
+.sec li a small{font:400 12px/16px var(--sans);color:var(--ink2)}
+:root:not([data-ui=en]) .sec li a{font-size:18px;line-height:28px}
+/* Short pages keep the footer at the bottom of the window */
+#shell{display:flex;flex-direction:column;min-height:100vh}
+#main{flex:1 0 auto}
+@media(max-width:639px){.day>h1,.bar h1,.search>h1,.info>h1,.page>h1:first-child{font-size:25px;line-height:32px}}
+.day>time{display:block;text-align:center;font:400 13px/20px var(--sans);color:var(--ink2);margin-bottom:24px}
+.narrow>.sec>h2{font:400 21px/28px var(--serif);text-align:center;margin:56px 0 20px}
+.narrow>.sec>h2::after{content:"";display:block;width:7px;height:7px;margin:14px auto 0;background:var(--ink);transform:rotate(45deg)}
+a.item-card h2{font:400 13px/20px var(--sans)!important;color:var(--ink2);text-decoration:none}
+a.item-card p{font:400 16px/26px var(--serif)}

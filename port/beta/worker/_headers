@@ -1,0 +1,24 @@
+/*
+  X-Robots-Tag: noindex, nofollow
+  X-Content-Type-Options: nosniff
+
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+/app.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/app.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/lang.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/data.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/d/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+
+/notes/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400

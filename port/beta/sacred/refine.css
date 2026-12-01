@@ -1,0 +1,59 @@
+/* ---------- fixes from PROMPTS.md ---------- */
+/* 2. Right to left: the page arrows mirror the English positions, with the panel open or closed */
+@media(min-width:992px){
+  [dir=rtl] .nav.next{left:auto;right:min(100% - 64px,50% + 340px)}
+  [dir=rtl].comp .nav.prev{left:auto;right:max(8px,max(0px,(100% - 1200px)/2) + (min(100%,1200px) - 323px)/2 - 388px)}
+  [dir=rtl].comp .nav.next{left:auto;right:min(100% - 385px,max(0px,(100% - 1200px)/2) + (min(100%,1200px) - 323px)/2 + 340px)}
+  [dir=rtl] .reader.par~.navs .next{left:16px;right:auto}
+}
+
+/* 5. Titles use the reading font in every language */
+:root[dir=rtl] :is(.reader h1,.reader .sub.head,.coltitle){font-family:var(--serif)!important}
+.sec .grp{font:400 20px/32px var(--serif);margin:40px 0 -24px;text-align:start}
+
+/* 6. Today */
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.acts .btn{margin:0!important}
+@media(max-width:639px){
+  .bar{flex-direction:column;align-items:center;gap:8px}
+  .bar>:not(h1){position:static;transform:none}
+}
+
+/* 7. Links that are easy to tap */
+#foot nav a{min-width:44px;justify-content:center}
+.crumb a{display:inline-block;min-width:24px;padding:4px 0}
+.chips a{display:inline-grid;place-items:center;min-width:28px;min-height:28px}
+
+/* 9. Paper gets only the reading */
+@media print{
+  :root:root{--bg:#fff;--ink:#000;--ink2:#333;--line2:#999}
+  #side,#top,#toolbar,#panel,#tabs,#card,#player,#foot,#drop,#menu,#toast,.navs,.skip,.crumb,.acts,.bar button{display:none!important}
+  #shell{margin:0!important;display:block}
+  .reader,.page{width:auto!important;margin:0!important;padding:0!important}
+  .reader .hadith,.reader .sub,.reader .source{opacity:1!important}
+  h1,h2,h3,.sub{break-after:avoid}
+  .v{orphans:3;widows:3}
+}
+
+/* Urdu translations use the same Nastaliq as the reader */
+:root[data-ui=ur] .day blockquote,:root[data-ui=ur] .narrow>.sec .item-card p:not(:last-child){font-family:"Noto Nastaliq Urdu",serif;line-height:2.4}
+:root[data-ui=ur] .day blockquote b{display:block;font:500 12px/20px var(--sans)}
+
+/* ---------- breathing space beside the text ---------- */
+/* Based on gaps measured at 375 to 1920px (2026-12-01). Side by side: 80px or more on tablets and laptops, about 120px from 1440px up, and more on very wide screens. */
+@media(min-width:681px){.reader.par{width:min(1115px,100% - clamp(160px,17vw,240px))}}
+@media(min-width:1600px){.reader.par{width:min(1115px,100% - 560px)}}
+@media(min-width:640px) and (max-width:991px){.par-head,.par .hadith{gap:40px}}
+/* Phones: 29px each side. Side by side becomes one column, with one language above the other. */
+@media(max-width:680px){.reader,.reader.by,.reader.par{width:min(600px,100% - 58px)}}
+@media(max-width:639px){
+  .par .hadith{grid-template-columns:minmax(0,1fr);gap:20px}
+  .par-head{display:flex;gap:16px}
+  .par .v{font-size:var(--size)}
+  .par .v.ar{font-size:calc(var(--ar-size)*var(--ar-scale,1))}
+}
+/* Panel open: leave room for the arrows, so they never cover the text */
+@media(min-width:992px){
+  :root.comp .reader:not(.par){width:min(600px,100% - 457px);margin-left:calc(max(0px,(100% - 1200px)/2) + (min(100%,1200px) - 323px - min(600px,100% - 457px))/2)}
+  :root[dir=rtl].comp .reader:not(.par){margin-left:auto;margin-right:calc(max(0px,(100% - 1200px)/2) + (min(100%,1200px) - 323px - min(600px,100% - 457px))/2)}
+}

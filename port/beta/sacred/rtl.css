@@ -1,0 +1,30 @@
+/* ---------- right to left: Arabic and Urdu read from the right ---------- */
+/* The side menu moves to the right, panels to the left, and every line or marker sits on the reading side. */
+@media(min-width:992px){
+  [dir=rtl] #side{inset:0 0 0 auto;border-right:0;border-left:1px solid var(--line)}
+  [dir=rtl] #shell{margin-left:0;margin-right:var(--side)}
+  [dir=rtl] .navs{left:0;right:var(--side)}
+  [dir=rtl] #player{left:0;right:var(--side)}
+  [dir=rtl] #panel{right:auto;left:calc(max(0px,(100% - var(--side) - 1200px)/2) + 35px)}
+  :root[dir=rtl].comp .reader{margin-left:auto;margin-right:calc(max(0px,(100% - 1200px)/2) + (min(100%,1200px) - 323px - min(600px,100% - 417px))/2)}
+  [dir=rtl] #drop{left:auto;right:calc(var(--side) + 32px)}
+}
+[dir=rtl] #side .item[aria-current=page]{box-shadow:inset -2px 0 var(--ink)}
+/* Next is on the left and previous on the right; the arrows point the reading way */
+[dir=rtl] .nav.prev{left:auto;right:max(16px,50% - 388px)}
+[dir=rtl] .nav.next{left:max(16px,50% - 388px)}
+[dir=rtl] .reader.par~.navs .prev{left:auto;right:16px}
+[dir=rtl] .reader.par~.navs .next{left:16px}
+[dir=rtl] .nav svg{transform:scaleX(-1)}
+[dir=rtl] .hadith.sel::before{left:auto;right:-16px}
+[dir=rtl] :is(.day blockquote){border-left:0;border-right:1px solid var(--ink);padding-left:0;padding-right:20px}
+[dir=rtl] .filters [aria-pressed=true]{box-shadow:inset -2px 0 var(--ink),inset 0 -1px var(--line)}
+[dir=rtl] #picker .books button[aria-current]{box-shadow:inset -2px 0 var(--ink)}
+[dir=rtl] #picker .books{box-shadow:inset 1px 0 var(--line2)}
+[dir=rtl] #menu .pick{padding-left:16px;padding-right:40px}
+[dir=rtl] #menu .pick[aria-checked=true]::after{left:auto;right:14px}
+[dir=rtl] #menu .mi[aria-checked=true]::after{margin-left:0;margin-right:auto}
+[dir=rtl] #drop .hit p{border-left:0;border-right:2px solid var(--fill3);padding-left:0;padding-right:12px}
+[dir=rtl] .index small,[dir=rtl] .lately a{text-align:right}
+[dir=rtl] .crumb,[dir=rtl] .source{text-align:right}
+@media(max-width:639px){[dir=rtl] .hadith.sel::before{right:-10px}}

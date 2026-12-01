@@ -1,0 +1,14 @@
+{
+  // Test site only. Separate from the live hadith.to worker ("hadithaudio").
+  // First release, for going back: f3b9f3a0-9117-47f1-9270-1232f2985dff
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hadithto",
+  "compatibility_date": "2026-11-27",
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "routes": [{ "pattern": "beta.hadith.to", "custom_domain": true }],
+  // worker.mjs only serves /clip/: checked audio, read from the saved zips. It never writes to storage.
+  "main": "worker.mjs",
+  "r2_buckets": [{ "binding": "AUDIO", "bucket_name": "hadith-audio" }],
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/clip/*"] }
+}
