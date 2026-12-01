@@ -1,0 +1,64 @@
+/* ---------- simpler reader bar on phones and tablets (header.py) ---------- */
+#toolbar .tplay{display:none}
+@media(max-width:991px){
+  body[data-page=read] #toolbar{height:60px!important;gap:2px;padding:0 12px 0 16px}
+  #toolbar :is(.ic,.pill){height:44px!important;min-width:44px}
+  #toolbar .place{max-width:none;flex:1 1 auto;justify-content:flex-start;text-align:start}
+  #toolbar .place .pl{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+  #toolbar .place .pl-c{font:600 11px/14px var(--sans,system-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+  #toolbar .place .pl-t{font:400 17px/22px var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #toolbar .pill:not(.place) small{font-size:0;display:inline-block;width:5px;height:5px;margin-inline-start:6px;border:solid currentColor;border-width:0 1.3px 1.3px 0;transform:translateY(-2px) rotate(45deg)}
+  /* Play looks like every other icon in the bar: an 18px outline with no circle behind it. */
+  #toolbar .tplay{display:grid;place-items:center;background:none!important;color:var(--ink)}
+  #toolbar .tplay svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4px}
+  #toolbar .tplay.on{color:var(--accent,var(--ink))}
+  #toolbar .tplay:disabled{opacity:.5}
+  #tp{display:none!important}
+}
+@media(max-width:991px){#toolbar .t-mode{display:none!important}}
+/* Companion opens from the Aa menu only. */
+:is(#top,#toolbar) [data-do="comp"]{display:none!important}
+
+/* ---------- book title: the same size, weight and spacing as a large serif chapter title (Source Serif 4, already ours) ---------- */
+main .reader>h1{font-size:31px!important;font-weight:700!important;line-height:1.15!important;letter-spacing:-.004em!important;margin:4px 0 0!important}      /* with the reader's own top space: 60px below the bar */
+main .reader>h1+.sub{margin:12px 0 0!important}
+main .reader>h1+.sub::after{margin:24px auto 32px!important}      /* the diamond stays; with it the gap to the text is 48px */
+@media(min-width:992px){main .reader>h1{font-size:39px!important}}
+
+/* Logo and home banner, coloured by the theme like quran.com: the logo in the text colour, the banner in a soft shade of it */
+.brand .logo-m{display:block;width:32px;height:34px;flex:none;background:var(--ink);-webkit-mask:url(/hadith-three-ornaments.svg) center/contain no-repeat;mask:url(/hadith-three-ornaments.svg) center/contain no-repeat}
+.front .banner-m{display:block;margin:0 auto;width:min(520px,100%);aspect-ratio:867/247;background:color-mix(in srgb,var(--ink) 32%,var(--bg));-webkit-mask:url(/al-hadith-al-nabawi.svg) center/contain no-repeat;mask:url(/al-hadith-al-nabawi.svg) center/contain no-repeat}
+@media(max-width:639px){.front .banner-m{width:min(300px,100%)}}
+
+/* Sizes and spacing like quran.com: 53px header, ~24px logo, 18px medium name; banner 488px (phone: full width less 20px a side), 15px below the header, 30px under it */
+.brand{gap:8px!important;font-size:18px!important;font-weight:500!important;letter-spacing:-.01em!important}
+.brand .logo-m{width:24px!important;height:26px!important}
+@media(max-width:991px){#top{height:53px!important;padding:0 20px!important}}
+.front{padding-top:15px!important}
+.front .banner-m{width:min(488px,100%)!important;margin-bottom:30px!important}
+@media(max-width:639px){.front{width:calc(100% - 40px)!important}.front .banner-m{width:100%!important}}
+.front .banner-m+.orn{margin-top:0!important}
+
+/* Home search under the banner (home.py) */
+.front .homeseek{display:block;width:min(488px,100%);margin:0 auto 30px}
+.homeseek label{display:flex;align-items:center;gap:10px;height:48px;padding:0 6px 0 16px;border-radius:999px;background:var(--fill);color:var(--ink3);box-shadow:inset 0 0 0 1px var(--line)}
+.homeseek label:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
+.homeseek svg{width:20px;height:20px;flex:none}
+.homeseek input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.homeseek input::placeholder{color:var(--ink3)}
+.homeseek button{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--ink2)}
+.front .banner-m{margin-bottom:22px!important}
+.front .homeseek+.orn{margin-top:0!important}
+/* top bar on the home page: logo and name while the home box shows, search after it scrolls away */
+#top .seek{transition:opacity .2s}
+:root:has(.front):not(.seekout) #top .seek{opacity:0;pointer-events:none}
+@media(min-width:992px){
+  #top .brand{transition:opacity .2s}
+  :root:has(.front):not(.seekout) #top .brand{display:flex;position:absolute;left:50%;transform:translateX(-50%)}
+  :root:has(.front).seekout #top .brand{display:none}
+}
+/* the search panel opened from the home box sits on top of it (home.py findHere) */
+#drop.athome{position:absolute!important;max-height:min(70vh,560px)}
+#drop.athome label{height:44px}
+:root:has(#drop:not([hidden])) .front .homeseek{opacity:0}
+:root:has(.front):not(.seekout) #top [data-do=find]{visibility:hidden}

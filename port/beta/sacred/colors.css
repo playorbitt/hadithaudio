@@ -1,0 +1,7 @@
+/* Colours (2026-12-01): the main hadith.to site's warm paper palette (its live light, sepia and dark values), mapped onto
+   beta's colour names. Checked against the live reader's three themes (light, sepia, dark) on 2026-12-01. Joined last by build.py. Print stays black on white. */
+:root,:root[data-theme=light]{--bg:#f7f2e7;--ink:#241f18;--ink2:#3d352b;--ink3:#746957;--fill:#f0e9dc;--fill2:#e9e0cf;--fill3:#ddd2bc;--line:#241f1814;--line2:#241f1833;--invert:#241f18;--on-invert:#f7f2e7;--accent:#241f18;--on-accent:#f7f2e7;--num:#746957;--link:#241f18;--mark:#746957;--now:#9a6f32}
+:root[data-theme=sepia]{--bg:#ece0c6;--ink:#2e2516;--ink2:#42341f;--ink3:#77654c;--fill:#e5d6b7;--fill2:#ddcca9;--fill3:#d2c19c;--line:#2e25161a;--line2:#2e251638;--invert:#2e2516;--on-invert:#ece0c6;--accent:#2e2516;--on-accent:#ece0c6;--num:#77654c;--link:#2e2516;--mark:#77654c;--now:#8f7a4a}
+:root[data-theme=dark]{--bg:#171613;--ink:#ece2cf;--ink2:#d9ccb6;--ink3:#a69a86;--fill:#24221e;--fill2:#2c2a25;--fill3:#332f28;--line:#ece2cf1f;--line2:#ece2cf40;--invert:#ece2cf;--on-invert:#171613;--accent:#ece2cf;--on-accent:#171613;--num:#a69a86;--link:#ece2cf;--mark:#8c8273;--now:#d9b075}
+html,body{background:var(--bg)}
+@media print{:root:root{--bg:#fff;--ink:#000;--ink2:#333;--line2:#999}}
