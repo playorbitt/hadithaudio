@@ -30,7 +30,7 @@ a{color:var(--acc)}footer{margin-top:50px;color:var(--mute);font-size:14px}
 <p>Responses are JSON. Record identifiers are source record numbers within each collection. CORS is enabled for browser applications.</p></section>
 
 <section id="auth"><h2>Authentication</h2>
-<p>Without a key, requests are limited to a few every 10 seconds per IP address. For normal use, <a href="https://hadith.to/api-key">request a free API key</a>; once approved, put <code>/k/YOUR_KEY</code> before the path, for example <code>https://api.hadith.to/k/YOUR_KEY/v1/hadith/bukhari/1</code>. Please cache responses where practical.</p>
+<p>Without a key, requests are limited to a few every 10 seconds per IP address. For normal use, <a href="https://api.hadith.to/api-key">request a free API key</a>; once approved, put <code>/k/YOUR_KEY</code> before the path, for example <code>https://api.hadith.to/k/YOUR_KEY/v1/hadith/bukhari/1</code>. Please cache responses where practical.</p>
 <p class="note">Audio is not proxied by the API. Responses contain direct <code>cdn.hadith.to</code> URLs when media is available.</p></section>
 
 <section id="endpoints"><h2>Endpoints</h2>
