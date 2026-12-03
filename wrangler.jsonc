@@ -11,7 +11,7 @@
     "directory": "./.site-build",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none",
-    "run_worker_first": ["/v1", "/v1/*", "/k/*", "/api-key", "/api-key/*", "/admin/*", "/api/*", "/h/*"]
+    "run_worker_first": ["/", "/v1", "/v1/*", "/k/*", "/api-key", "/api-key/*", "/admin/*", "/api/*", "/h/*"]
   },
   "d1_databases": [{ "binding": "REPORTS", "database_name": "hadith-reports", "database_id": "3c7dbcb3-8d0e-4df0-9e6d-590d321bdfcc", "migrations_dir": "migrations" }],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "hadith-audio" }]
