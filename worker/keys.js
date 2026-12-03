@@ -51,10 +51,10 @@ export async function checkKey(env, ctx, key) {
 }
 export function keyError(status) {
   const msg = {
-    pending: "This API key is waiting for approval. Check its status at https://hadith.to/api-key/status",
+    pending: "This API key is waiting for approval. Check its status at https://api.hadith.to/api-key/status",
     rejected: "This API key was not approved.",
     blocked: "This API key has been blocked.",
-    invalid: "Unknown API key. Request one at https://hadith.to/api-key"
+    invalid: "Unknown API key. Request one at https://api.hadith.to/api-key"
   }[status] || "Unknown API key.";
   return jsonRes({ error: { code: `key_${status}`, message: msg } }, status === "invalid" ? 401 : 403);
 }
