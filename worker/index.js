@@ -1,6 +1,7 @@
 import { handleApi } from './api.js';
 import { handleReports } from './reports.js';
 import { checkKey, keyError, handleKeyPages, handleAdmin } from './keys.js';
+import { COLLECTIONS, READER_ONLY, hadithPage } from './seo.js';
 // Cloudflare Worker: serves the site from R2 and ports the Vercel bits
 // (/api/arabic-book-audio, now from R2, /h/:collection/:id redirects).
 const AUDIO = {
@@ -21,7 +22,7 @@ const DAILY = /^\/((bukhari|muslim|abudawud|tirmidhi|nasai|ibnmajah|malik|riyad|
 const TYPES = { m4a: 'audio/mp4', mp3: 'audio/mpeg', ogg: 'audio/ogg', json: 'application/json; charset=utf-8', html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', ttf: 'font/ttf', txt: 'text/plain; charset=utf-8', xml: 'application/xml', webmanifest: 'application/manifest+json', gz: 'application/gzip' };
 
 function candidates(path) {
-  if (path === '/favicon.ico') return ['hadithaudio/site/favicon-48.png'];
+  if (path === '/favicon.ico') return ['hadithaudio/site/favicon-stacked.png'];
   const base = path.startsWith('/darimi/') ? 'hadithaudio' : 'hadithaudio/site';
   if (path.endsWith('/')) return [base + path + 'index.html'];
   const last = path.slice(path.lastIndexOf('/') + 1);
@@ -102,6 +103,11 @@ function cdnKey(path) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // Always HTTPS (search engines and browsers should never use the plain http:// site).
+    if (url.protocol === 'http:' && !url.hostname.endsWith('.workers.dev') && url.hostname !== 'localhost') {
+      url.protocol = 'https:';
+      return Response.redirect(url.toString(), 301);
+    }
     // API keys: signup + status pages, owner's approval page, keyed API calls (/k/{key}/v1/...).
     // Keyless /v1/hadith, /v1/audio, /v1/collections are rate limited by a Cloudflare rule (2 per 10 s per IP).
     if (url.pathname === '/api-key' || url.pathname.startsWith('/api-key/')) {
@@ -135,7 +141,10 @@ export default {
     }
     if (url.pathname === '/api/arabic-book-audio') return audio(request, env, url);
     const h = url.pathname.match(/^\/h\/([^/]+)\/([^/]+)\/?$/);
-    if (h) return Response.redirect(`${url.origin}/?c=${h[1]}&n=${h[2]}`, 308);
+    if (h) return Response.redirect(`${url.origin}/${h[1]}/${h[2]}`, 308);
+    // Clean hadith pages: /<collection>/<number> (see seo.js).
+    const hp = url.pathname.match(/^\/([a-z0-9-]+)\/(\d+[a-z]?)\/?$/i);
+    if (hp && (COLLECTIONS[hp[1]] || READER_ONLY.has(hp[1]))) return hadithPage(request, env, url, hp[1], hp[2]);
     return serve(request, env, url);
   },
 };

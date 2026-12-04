@@ -1,0 +1,16 @@
+# hadith.to
+
+> A free library for reading and listening to hadith in Arabic, English and Urdu. Every hadith has its own page with the Arabic text, its English (and often Urdu) meaning, and audio where available, with each Arabic word highlighted as it is read.
+
+Hadith pages use the address https://hadith.to/<collection>/<number>, for example https://hadith.to/bukhari/1. Collections: bukhari, muslim, abudawud, tirmidhi, nasai, ibnmajah, malik, darimi, musnad-ahmad, mishkat, riyad, bulugh-al-maram, umdat-al-ahkam, al-ilmam, al-lulu-wal-marjan, al-muntaqa-ibn-al-jarud, al-adab-al-mufrad, ibn-khuzaymah, nawawi40, qudsi40, shahwaliullah40.
+
+## Key pages
+
+- [Library home](https://hadith.to/): all collections
+- [About hadith.to](https://hadith.to/about/): what is included, audio, text sources
+- [Sitemap](https://hadith.to/sitemap.xml): every hadith page
+- [Sahih al-Bukhari 1](https://hadith.to/bukhari/1): example hadith page
+
+## Developers
+
+- [hadith.to API](https://api.hadith.to/v1): texts and audio

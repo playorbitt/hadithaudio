@@ -3,7 +3,7 @@ export const DOCS_HTML = `<!doctype html><html lang="en"><head><meta charset="ut
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hadith API v1 — Documentation</title>
 <meta name="description" content="Read-only access to hadith Arabic text, word tokens, audio and word-level timings.">
-<link rel="icon" href="https://hadith.to/favicon.svg">
+<link rel="icon" href="https://hadith.to/favicon-stacked.svg?v=flat-gold">
 <style>
 :root{--bg:#f7f1e4;--fg:#1e1b16;--mute:#6b604f;--line:#e2d8c4;--card:#fffaf0;--acc:#1f6b45;--gold:#a8742b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}

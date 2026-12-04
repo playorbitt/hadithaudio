@@ -19,6 +19,8 @@ case "$1" in
     rclone sync "$R2" .site-build --transfers 32
     rclone sync r2:hadith-audio/hadithaudio/darimi .site-build/darimi --exclude "*.m4a" --exclude "*.mp3" --transfers 32
     printf '*.mp3\n*.m4a\n*.ogg\n' > .site-build/.assetsignore   # audio stays in R2 (needs range requests)
+    python scripts/build-sitemap.py .site-build          # sitemap.xml + one file per collection (every hadith page)
+    python scripts/add-hadithto-search.py .site-build    # Hadith.to Translation English in the search data
     npx wrangler deploy ;;
   *) echo "usage: $0 pull|push|deploy"; exit 1 ;;
 esac

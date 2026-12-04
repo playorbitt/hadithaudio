@@ -3,31 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Read, Listen &amp; Study Hadith</title>
+<title>Read &amp; Listen to Hadith in Arabic, English &amp; Urdu | hadith.to</title>
 <meta name="description" content="Read and listen to major hadith collections with synced Arabic recitation, word-level highlighting, and English and Urdu meanings.">
 <meta name="theme-color" content="#eef1f3">
 <meta name="color-scheme" content="light dark">
+<base href="/">
 <link rel="canonical" href="https://hadith.to/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://hadith.to/#website","url":"https://hadith.to/","name":"hadith.to","description":"A free library for reading and listening to hadith: Arabic text with recitation that highlights each word, and English and Urdu meanings.","inLanguage":["ar","en","ur"],"publisher":{"@id":"https://hadith.to/#org"}},{"@type":"Organization","@id":"https://hadith.to/#org","name":"hadith.to","url":"https://hadith.to/","logo":"https://hadith.to/favicon-stacked.png"}]}</script>
 <link rel="icon" href="/favicon-stacked.png?v=flat-gold" type="image/png" sizes="64x64">
 <link rel="icon" href="/favicon-stacked.svg?v=flat-gold" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="hadith.to">
-<meta property="og:title" content="Read, Listen &amp; Study Hadith">
+<meta property="og:title" content="Read &amp; Listen to Hadith in Arabic, English &amp; Urdu | hadith.to">
 <meta property="og:description" content="Major hadith collections with synced Arabic recitation, word-level highlighting, and English and Urdu meanings.">
 <meta property="og:url" content="https://hadith.to/">
 <meta property="og:image" content="https://hadith.to/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Read, Listen &amp; Study Hadith">
+<meta name="twitter:title" content="Read &amp; Listen to Hadith in Arabic, English &amp; Urdu | hadith.to">
 <meta name="twitter:description" content="Read and listen to hadith word by word in Arabic, English, and Urdu.">
 <meta name="twitter:image" content="https://hadith.to/social-card.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg:#eef1f3; --bg-deep:#e3e8ec; --ink:#10131a; --ink-soft:#2a3038;
-    --muted:#5c646e; --faint:#8a929c;
+    --muted:#5c646e; --faint:#6b737c;
     --line:#c5cbc8; --soft:#e6eaed; --rule:#c5cbc8;
     --gold:#9a8450; --gold-soft:rgba(154,132,80,.35);
     --hl-bg:rgba(16,19,26,.036); --hl-ink:var(--ink);
@@ -39,7 +41,7 @@
     --dur-fade:420ms;
     --dur-highlight:260ms;
     --dur-view:450ms;
-    --ar-size:2.1rem; --en-size:1.05rem; --en-gloss-size:0.72rem; --ur-size:0.8rem; --en-lh:1.75; --ar-lh:2.35; --ur-lh:1.9; --wbw-gap:18px; --word-pad:6px;
+    --ar-size:1.7rem; --en-size:1.15rem; --en-gloss-size:0.72rem; --ur-size:1.25rem; --en-lh:1.8; --ar-lh:2.15; --ur-lh:2.1; --wbw-gap:8px; --word-pad:4px;
     --header-h:48px; --loc-h:44px;
   }
   :root[data-theme="dark"] {
@@ -53,7 +55,7 @@
   :root[data-theme="sepia"] {
     /* Quiet cool-warm wash — not cream/terracotta */
     --bg:#ebe8e2; --bg-deep:#e2ded6; --ink:#1c1a16; --ink-soft:#322f29;
-    --muted:#6a655c; --faint:#918a7e;
+    --muted:#6a655c; --faint:#736c61;
     --line:#c9c3b8; --soft:#e4e0d8; --rule:#c9c3b8;
     --gold:#8f7a4a; --gold-soft:rgba(143,122,74,.32);
     --hl-bg:rgba(28,26,22,.04); --hl-ink:var(--ink);
@@ -141,7 +143,8 @@
 
   /* Appearance panel overlays the content below the header. */
   .settings {
-    position:absolute; left:12px; right:12px; top:calc(100% + 8px);
+    /* Fixed to the screen: the header scrolls away, and an absolute panel opened after scrolling appeared above the screen. */
+    position:fixed; left:12px; right:12px; top:calc(var(--header-h) + 8px);
     max-width:42rem; margin-left:auto; margin-right:auto;
     background:var(--bg); border:1px solid var(--rule); border-radius:2px;
     z-index:55;
@@ -158,7 +161,15 @@
   .settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
   .setting-section.wide { grid-column:1 / -1; }
   .setting-section { background:var(--soft); border:1px solid var(--rule); border-radius:2px; padding:10px; }
-  .setting-section h3 { color:var(--faint); font-size:.66rem; text-transform:uppercase; letter-spacing:.08em; margin:0 0 9px; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .site-intro { max-width:38rem; margin:.4rem auto 0; text-align:center; padding:0 16px; }
+  .site-intro .intro-title { font-size:1.45rem; line-height:1.3; font-weight:600; color:var(--ink); margin:0 0 .45rem; letter-spacing:-.01em; }
+  .site-intro .intro-text { color:var(--muted); font-size:.95rem; line-height:1.65; margin:0 auto .9rem; max-width:34rem; }
+  .site-intro .intro-stats { list-style:none; padding:0; margin:0 0 .7rem; display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem 1.4rem; color:var(--muted); font-size:.85rem; }
+  .site-intro .intro-stats b { color:var(--ink); font-weight:600; }
+  .site-intro .intro-about { color:var(--muted); font-size:.82rem; }
+  @media (max-width:520px) { .site-intro .intro-title { font-size:1.22rem; } .site-intro .intro-text { font-size:.9rem; } }
+  .setting-section .setting-title { color:var(--faint); font-size:.66rem; text-transform:uppercase; letter-spacing:.08em; margin:0 0 9px; }
   .setting { display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:8px; min-width:0; font-size:.78rem; margin-top:12px; }
   .setting-section.wide { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:20px; }
   .setting-section.wide h3 { grid-column:1 / -1; }
@@ -274,6 +285,8 @@
   .shelf .meta { color:var(--faint); font-size:.74rem; margin-top:3px; font-weight:400; }
   .shelf .side { text-align:right; }
   /* Arabic classics sit with the reading library, before editorial notes. */
+  .ssr-hadith { max-width:46rem; margin:2rem auto; padding:0 16px; }
+  .ssr-hadith p[lang=ar] { font-family:var(--ar-font); font-size:1.4rem; line-height:1.9; }
   .arabic-classics { margin:2.1rem 0 0; }
   /* Arabic classics and Methodology belong to the Collections tab only, not Search, Saved or Recent. */
   body[data-home-panel]:not([data-home-panel="collections"]) .arabic-classics,
@@ -384,8 +397,9 @@
   .arabic { direction:rtl; font-family:var(--ar-font); font-size:var(--ar-size); line-height:var(--ar-lh); color:var(--ink); }
   .arabic[lang="ur"], .arabic[lang="ur"] .t {
     font-family:"Noto Nastaliq Urdu",serif !important;
-    font-size:.9rem !important;
-    line-height:2.8 !important;
+    /* Urdu mode follows the Urdu size and line settings (it was fixed at .9rem, so the sliders did nothing). Nastaliq needs tall lines. */
+    font-size:calc(var(--ur-size) * 1.2) !important;   /* the main reading text in Urdu mode */
+    line-height:calc(var(--ur-lh) * 1.3) !important;
     letter-spacing:0 !important;
     word-spacing:0 !important;
     margin:0;
@@ -835,12 +849,39 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
     #dock .dock-more-panel { max-height:56dvh; overflow-y:auto; }
   }
   #stage .ar-col { min-inline-size:0; }
-  #stage .arabic {
-    text-align:justify;
-    text-align-last:start;
-    text-justify:inter-word;
-    overflow-wrap:anywhere;
+  #stage .arabic { overflow-wrap:anywhere; }
+
+  /* ---------- Typography (2026-11-30): one place for rhythm and spacing ----------
+     Arabic/Urdu: never letter-spaced (it breaks the joins); right-aligned, not justified (browsers stretch the
+     spaces unevenly without kashida). Line height leaves room for vowel marks; Nastaliq needs the most.
+     English: comfortable measure (~70 characters), no lone last words. */
+  .arabic, .arabic .t, .urdu { letter-spacing:0; font-kerning:normal; font-feature-settings:"kern","liga","calt"; text-rendering:optimizeLegibility; }
+  #stage .arabic { text-align:start; text-align-last:auto; text-wrap:pretty; }
+  body[data-mode="receive"] #stage .arabic:not([lang="ur"]) { line-height:var(--ar-lh); word-spacing:.14em; }
+  body[data-mode="receive"] #stage .arabic span.w .t { line-height:inherit; }
+  body[data-wbw="en"] .arabic, body[data-wbw="ur"] .arabic, body[data-wbw="both"] .arabic { line-height:1.5; text-wrap:wrap; }   /* word boxes: plain wrapping packs rows fully */
+  @media (max-width:520px) {
+    body[data-wbw="en"] .arabic, body[data-wbw="ur"] .arabic, body[data-wbw="both"] .arabic { word-spacing:min(var(--wbw-gap), 4px); }
+    .arabic span.w .g-en { max-width:8em; }
   }
+  body[data-wbw="en"] .arabic span.w, body[data-wbw="ur"] .arabic span.w, body[data-wbw="both"] .arabic span.w { margin-block-end:.2rem; }
+  body[data-wbw="en"] .arabic span.w .t, body[data-wbw="ur"] .arabic span.w .t, body[data-wbw="both"] .arabic span.w .t { line-height:1.4; }
+  .arabic span.w .g-en { margin-top:0; line-height:1.28; max-width:9em; text-wrap:balance; letter-spacing:.005em; }
+  .arabic span.w .g-ur { margin-top:2px; line-height:1.9; max-width:9em; text-wrap:balance; }
+  .english { max-inline-size:40em; text-wrap:pretty; letter-spacing:0; }
+  .urdu { text-wrap:pretty; word-spacing:.05em; }
+  .meaning-languages { gap:28px; }
+  /* Breathing room around the hadith (2026-11-30): wider side margins and more air at the top. */
+  #reader .stage { max-width:43rem; padding:clamp(4rem, 10vh, 6rem) clamp(2.75rem, 7vw, 4rem) 8rem; }
+  @media (max-width:680px) { #reader .stage { padding:clamp(2.75rem, 7vh, 3.5rem) 1.6rem 6rem; } }
+  /* Side by side (Arabic | meaning) needs room: widen the page so each column gets ~500px instead of ~200px. */
+  @media (min-width:900px) { body[data-mode="study"] #reader .stage:has(.parallel:not(.single)) { max-width:74rem; } body[data-mode="study"] #reader .stage .parallel:not(.single) { gap:clamp(2.5rem, 4vw, 4rem); }
+    /* keep the prev/next arrows outside the wide text, not on top of it */
+    body[data-mode="study"]:has(#reader .stage .parallel:not(.single)) .navedge.prev { left:max(8px, calc(50% - 37rem - 52px)); }
+    body[data-mode="study"]:has(#reader .stage .parallel:not(.single)) .navedge.next { right:max(8px, calc(50% - 37rem - 52px)); }
+  }
+  /* English reads best in a serif at book-like size and leading (cf. bible.com: 20px / 1.8). */
+  .english { font-family:"Source Serif 4", Georgia, "Times New Roman", serif; font-optical-sizing:auto; }
 </style>
 <meta name="hadith-ui-version" content="sacred-2026-09-05">
 </head>
@@ -876,19 +917,19 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
         <div class="settings-head"><strong>Reading appearance</strong><span>Saved on this device</span></div>
         <div class="settings-theme theme">Theme <button type="button" data-t="light" class="on" aria-pressed="true">Light</button><button type="button" data-t="sepia" aria-pressed="false">Sepia</button><button type="button" data-t="dark" aria-pressed="false">Dark</button></div>
         <div class="settings-grid">
-          <section class="setting-section"><h3>Arabic</h3>
+          <section class="setting-section"><p class="setting-title">Arabic</p>
           <div class="setting"><label for="arSize">Arabic size</label><input id="arSize" type="range" min="1.1" max="3.4" step="0.1"><output id="arSizeOut"></output></div>
           <div class="setting"><label for="arLine">Arabic lines</label><input id="arLine" type="range" min="1.55" max="3.2" step="0.05"><output id="arLineOut"></output></div>
           <div class="setting"><label for="wordGap">Space between words</label><input id="wordGap" type="range" min="4" max="96" step="2" aria-describedby="wordGapHint"><output id="wordGapOut"></output></div>
           <p id="wordGapHint" class="setting-hint">Gap between Arabic words in Reading and Study</p>
           </section>
-          <section class="setting-section"><h3>Translations</h3>
+          <section class="setting-section"><p class="setting-title">Translations</p>
           <div class="setting"><label for="enSize">English size</label><input id="enSize" type="range" min="0.9" max="1.7" step="0.05"><output id="enSizeOut"></output></div>
           <div class="setting"><label for="enLine">English lines</label><input id="enLine" type="range" min="1.35" max="2.35" step="0.05"><output id="enLineOut"></output></div>
           <div class="setting"><label for="urSize">Urdu size</label><input id="urSize" type="range" min="0.55" max="1.6" step="0.05"><output id="urSizeOut"></output></div>
           <div class="setting"><label for="urLine">Urdu lines</label><input id="urLine" type="range" min="1.35" max="2.6" step="0.05"><output id="urLineOut"></output></div>
           </section>
-          <section class="setting-section wide"><h3>Gloss chips</h3>
+          <section class="setting-section wide"><p class="setting-title">Gloss chips</p>
           <div class="setting"><label for="glossSize">Gloss size</label><input id="glossSize" type="range" min="0.5" max="1.2" step="0.05"><output id="glossSizeOut"></output></div>
           <div class="setting"><label for="wordPad">Word padding</label><input id="wordPad" type="range" min="3" max="16" step="1"><output id="wordPadOut"></output></div>
           </section>
@@ -905,7 +946,13 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
 
 <main id="landing" tabindex="-1">
   <div class="hero">
-    <h1 class="hero-calligraphy" aria-label="Hadith.to"></h1>
+    <h1 class="hero-calligraphy"><span class="sr-only">hadith.to: read and listen to hadith in Arabic, English and Urdu</span></h1>
+    <div class="site-intro">
+      <p class="intro-title">Every hadith, read aloud word by word.</p>
+      <p class="intro-text">Read and listen to Sahih al-Bukhari, Sahih Muslim, the Sunan, Musnad Ahmad and more, in Arabic with English and Urdu meanings. As the recitation plays, each Arabic word lights up.</p>
+      <ul class="intro-stats"><li><b>87,000+</b> hadith</li><li><b>22</b> collections</li><li><b>3</b> languages</li><li><b>Free</b>, no sign-up</li></ul>
+      <a class="intro-about" href="/about/">About hadith.to →</a>
+    </div>
   </div>
   <div class="resume" id="resume"></div>
   <div class="home-tabs" role="tablist" aria-label="Your library">
@@ -923,7 +970,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
   <div class="saved-list" id="savedPanel" role="tabpanel" aria-labelledby="savedTab" hidden></div>
   <div class="saved-list" id="recentPanel" role="tabpanel" aria-labelledby="recentTab" hidden></div>
   <section class="search-page" id="searchPanel" aria-labelledby="searchTitle" hidden>
-    <h1 id="searchTitle">Find a passage.</h1>
+    <h2 id="searchTitle">Find a passage.</h2>
     <form id="searchForm" role="search">
       <label for="searchInput">Search hadith</label>
       <div class="search-field">
@@ -958,7 +1005,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
     <p><strong>Forty-hadith audio.</strong> An-Nawawi’s Forty now uses a human Arabic recitation with synchronized full-text playback. The Forty Hadith Qudsi and Shah Waliullah’s Forty currently use synthetic audio with word timings.</p>
   </section>
   <footer class="site-footer">
-    <span>hadith.to</span>
+    <span>hadith.to · <a href="/about/">About</a></span>
     <a href="https://api.hadith.to/v1" target="_blank" rel="noopener">API &amp; developer documentation ↗</a>
   </footer>
 </main>
@@ -1076,7 +1123,21 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
 const SITE_ORIGIN = "https://hadith.to";
 const RECITATION_CDN = "https://cdn.hadith.to/recitation";
 const REPORTS_API = "https://api.hadith.to";
-function publicHadithUrl(slug, n){ return `${SITE_ORIGIN}/#${slug}:${n}`; }
+function publicHadithUrl(slug, n){ return `${SITE_ORIGIN}/${slug}/${n}`; }
+// Clean hadith URLs: /<slug>/<n>. go() changes the address without a reload and fires "hashchange" so every listener re-routes.
+const hadithPath = (slug, n) => `/${slug}/${n}`;
+function go(url, replace){
+  if (url === location.pathname + location.hash) { dispatchEvent(new Event("hashchange")); return; }
+  history[replace ? "replaceState" : "pushState"](null, "", url);
+  dispatchEvent(new Event("hashchange"));
+}
+window.hadithGo = go;
+function currentHadithRoute(){
+  const p = location.pathname.match(/^\/([a-z0-9-]+)\/(\d+[a-z]?)\/?$/i);
+  if (p) return [p[1], p[2]];
+  const h = location.hash.match(/^#([a-z0-9-]+)(?::(\d+[a-z]?))?/i);
+  return h ? [h[1], h[2]] : null;
+}
 function setPublicMetadata(title, slug=null, n=null){
   document.title = title;
   const url = slug && n ? publicHadithUrl(slug, n) : `${SITE_ORIGIN}/`;
@@ -1553,17 +1614,19 @@ const fmt = s => isNaN(s) ? "0:00" : `${Math.floor(s/60)}:${String(Math.floor(s%
 
 /* ---------- settings ---------- */
 /* Independent size axes — each control only writes its own CSS vars */
-let enSz = store.get("ensz", 1.05);
-let arSz = store.get("arsz", 2.1);
+let enSz = store.get("ensz", 1.15); if (enSz === 1.05) enSz = 1.15;   // serif English, book size (2026-11-30)
+// Balanced defaults (2026-11-30): Arabic was twice the English size. Old defaults move to the new ones; chosen sizes stay.
+let arSz = store.get("arsz", 1.7);
+if (arSz === 2.1) arSz = 1.7;
 // Urdu (Nastaliq) reads small at the old 0.8rem default; anyone still on that default gets the new one.
-let urSz = store.get("ursz", 1.15);
-if (urSz === 0.8) urSz = 1.15;
-let spSz = store.get("spsz", 18);
-let arLine = store.get("arlh", 2.35);
-let enLine = store.get("enlh", 1.75);
-let urLine = store.get("urlh", 1.9);
+let urSz = store.get("ursz", 1.25);
+if (urSz === 0.8 || urSz === 1.15) urSz = 1.25;
+let spSz = store.get("spsz", 8); if (spSz === 18) spSz = 8;   // tighter word-by-word (2026-11-30); custom values stay
+let arLine = store.get("arlh", 2.15); if (arLine === 2.35) arLine = 2.15;   // new defaults (2026-11-30); custom values stay
+let enLine = store.get("enlh", 1.8); if (enLine === 1.75 || enLine === 1.7) enLine = 1.8;
+let urLine = store.get("urlh", 2.1); if (urLine === 1.9) urLine = 2.1;
 let glossSz = store.get("glosssz", .85);
-let wordPad = store.get("wordpad", 6);
+let wordPad = store.get("wordpad", 4); if (wordPad === 6) wordPad = 4;
 let arFont = store.get("arfont", "scheherazade");
 const AR_FONTS = {
   amiriQuran:'"Amiri Quran",Amiri,"Scheherazade New",serif',
@@ -1623,7 +1686,7 @@ function applyFont(){
 });
 document.getElementById("arFont").onchange = e => { arFont = e.target.value; applyFont(); };
 document.getElementById("settingsReset").onclick = () => {
-  enSz = 1.05; arSz = 2.1; urSz = 1.15; spSz = 18; arLine = 2.35; enLine = 1.75; urLine = 1.9; glossSz = .85; wordPad = 6; arFont = "scheherazade"; applyFont();
+  enSz = 1.15; arSz = 1.7; urSz = 1.25; spSz = 8; arLine = 2.15; enLine = 1.8; urLine = 2.1; glossSz = .85; wordPad = 4; arFont = "scheherazade"; applyFont();
 };
 function applyTheme(t){
   document.documentElement.dataset.theme = t; store.set("theme", t);
@@ -1648,6 +1711,15 @@ document.addEventListener("click", (e) => {
 });
 
 const readerMoreBtn = document.getElementById("readerMoreBtn");
+function closeDockMore(){
+  const panel = document.getElementById("dockMorePanel"), btn = document.getElementById("dockMoreBtn");
+  panel?.classList.remove("open"); btn?.setAttribute("aria-expanded", "false");
+}
+// Escape closes any open menu or panel.
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  closeDockMore(); setReaderToolsOpen(false); if (settingsEl.classList.contains("open")) setSettingsOpen(false);
+});
 const readerToolsPanel = document.getElementById("readerToolsPanel");
 function setReaderToolsOpen(open){
   readerToolsPanel.classList.toggle("open", open);
@@ -1655,6 +1727,7 @@ function setReaderToolsOpen(open){
 }
 readerMoreBtn.onclick = (e) => {
   e.stopPropagation();
+  closeDockMore();   // only one menu at a time
   if (settingsEl.classList.contains("open")) {
     setSettingsOpen(false);
     return;
@@ -1699,6 +1772,7 @@ if (dockMoreBtn && dockMorePanel) {
       setSettingsOpen(false);
       return;
     }
+    setReaderToolsOpen(false);   // only one menu at a time
     const open = dockMorePanel.classList.toggle("open");
     dockMoreBtn.setAttribute("aria-expanded", open ? "true" : "false");
   };
@@ -1809,7 +1883,7 @@ function renderResume(){
     ? `${shortCollectionName(col)} · ${bookLabel(col.slug, r.book)} · ${r.n}`
     : `${shortCollectionName(col)} · ${r.n}`;
   box.style.display = "block";
-  box.innerHTML = `<a href="#${r.slug}:${r.n}"><div><div class="kicker">Continue reading</div><div class="title">${label}</div></div><div class="go">Resume →</div></a>`;
+  box.innerHTML = `<a href="${hadithPath(r.slug, r.n)}"><div><div class="kicker">Continue reading</div><div class="title">${label}</div></div><div class="go">Resume →</div></a>`;
 }
 
 /* ---------- landing ---------- */
@@ -1838,7 +1912,7 @@ for (const [filter, title, slugs] of collectionGroups) {
     (title === "Selections" && !collectionGroups.some(([, , members]) => members.includes(c.slug))));
   for (const c of collections) {
     const a = document.createElement("a");
-    a.href = c.href || (c.slug === "muslim" ? "#muslim:93" : `#${c.slug}:1`);
+    a.href = c.href || (c.slug === "muslim" ? "/muslim/93" : `/${c.slug}/1`);
     a.dataset.collection = c.slug;
     a.innerHTML = `
       <div>
@@ -1851,7 +1925,7 @@ for (const [filter, title, slugs] of collectionGroups) {
     grid.appendChild(a);
   }
 }
-document.getElementById("home").onclick = () => { location.hash = ""; };
+document.getElementById("home").onclick = e => { e.preventDefault?.(); go("/"); };
 
 /* ---------- audio engine (one sticky player) ---------- */
 const audio = new Audio(); audio.preload = "auto";
@@ -2062,7 +2136,7 @@ audio.addEventListener("ended", () => {
   const endedN = state.n;
   const next = state.nav?.next ?? null;
   const nextDistinct = next != null && String(next) !== String(endedN);
-  const alreadyAtNext = nextDistinct && location.hash === `#${endedSlug}:${next}`;
+  const alreadyAtNext = nextDistinct && String(currentHadithRoute()?.[0]) === String(endedSlug) && String(currentHadithRoute()?.[1]) === String(next);
   const canAdvance = Boolean(
     endedSlug && bySlug[endedSlug]?.audio && nextDistinct && !alreadyAtNext
   );
@@ -2482,9 +2556,7 @@ function neighborReport(list, n, dir){
 let state = { slug:null, n:null, book:null, seq:[], nav:{ prev:null, next:null } };
 
 function setHash(slug, n){
-  const next = `#${slug}:${n}`;
-  if (location.hash !== next) location.hash = next;
-  else route();
+  go(hadithPath(slug, n));
 }
 
 function fillCollectionJump(){
@@ -2887,9 +2959,11 @@ function buildArabic(tokens, gloss, clickable, language="ar"){
     const s = document.createElement("span"); s.className = "w" + (run > 1 ? " w-unit" : "") + (language === "ur" && !Number.isFinite(first.start) ? " urdu-unspoken" : "");
     s.innerHTML = `<span class="t"></span><span class="g-en"></span><span class="g-ur"></span>`;
     if (first.estimated) s.title = "Approximate word timing";
-    s.querySelector(".t").textContent = text;
-    s.querySelector(".g-en").textContent = g.en || "";
-    s.querySelector(".g-ur").textContent = g.ur || "";
+    // A lone tatweel (ـ) in the source is a dash around a note, e.g. ـ وَهُوَ التَّعَبُّدُ ـ. Keep it as written; it has no gloss.
+    const dash = text.trim() === "ـ";
+    s.querySelector(".t").textContent = text;   // shown exactly as in the source
+    s.querySelector(".g-en").textContent = dash ? "" : (g.en || "");
+    s.querySelector(".g-ur").textContent = dash ? "" : (g.ur || "");
     if (clickable && Number.isFinite(first.start)) {
       const last = tokens[i + run - 1];
       s.onclick = () => playFrom(first.start, last.end);
@@ -3576,15 +3650,22 @@ async function showLanding(navToken = currentNavToken){
   reader.classList.add("hidden");
   document.getElementById("landing").classList.remove("hidden");
   hideDock();
-  setPublicMetadata("Read, Listen & Study Hadith");
+  setPublicMetadata("Read & Listen to Hadith in Arabic, English & Urdu | hadith.to");
   renderResume();
   scrollTo(0, 0);
   dispatchEvent(new Event("hadith:landing"));
 }
 
 function route(){
+  document.getElementById("ssrHadith")?.remove();   // server-rendered copy for search engines; the reader takes over
   const navToken = beginNavigation();
-  const m = location.hash.match(/^#([a-z0-9-]+)(?::(\d+[a-z]?))?/i);
+  // Home tabs (#search, #saved, #recent) live on the home page only.
+  if (/^#(search|saved|recent)$/.test(location.hash) && location.pathname !== "/") { history.replaceState(null, "", "/" + location.hash); }
+  // Old links (#slug:n) become clean paths.
+  const old = location.hash.match(/^#([a-z0-9-]+):(\d+[a-z]?)$/i);
+  if (old && bySlug[old[1]]) history.replaceState(null, "", hadithPath(old[1], old[2]));
+  const r = /^#(search|saved|recent)$/.test(location.hash) ? null : currentHadithRoute();
+  const m = r && [null, r[0], r[1]];
   // #muslim:128 where the source joined 128 with a neighbouring hadith: open that hadith with a note.
   if (m && m[1] === "muslim" && /^\d+$/.test(m[2] || "")) {
     muslimReferenceFor(m[2]).then(r => {
@@ -3608,10 +3689,22 @@ function route(){
   const c = q.get("c");
   const n = q.get("n");
   if (!c || !n || !/^[a-z0-9-]+$/i.test(c) || !/^\d+[a-z]?$/i.test(n)) return;
-  history.replaceState(null, "", `/#${c}:${n}`);
+  history.replaceState(null, "", `/${c}/${n}`);
 })();
 renderResume();
 addEventListener("hashchange", route);
+addEventListener("popstate", () => dispatchEvent(new Event("hashchange")));
+// Same-site links to hadith pages, the home page and its tabs: change the address without a reload.
+document.addEventListener("click", e => {
+  const a = e.target.closest?.("a[href]");
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank") return;
+  const u = new URL(a.href, location.href);
+  if (u.origin !== location.origin) return;
+  const hadith = /^\/[a-z0-9-]+\/\d+[a-z]?\/?$/i.test(u.pathname) && bySlug[u.pathname.split("/")[1]];
+  const home = u.pathname === "/" && (!u.hash || /^#(search|saved|recent)$/.test(u.hash));
+  if (!hadith && !home) return;
+  e.preventDefault(); go(u.pathname + u.hash);
+});
 route();
 </script>
 <script src="/arabic-word-library.js?v=2" defer></script>
