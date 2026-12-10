@@ -11,7 +11,7 @@ From this directory:
 ```powershell
 cargo test --locked
 py -3 tools/build-portable.py
-py -3 tools/build-installer.py dist/Hadith.to-Desktop-v0.5.10-win-x64-sync.zip
+py -3 tools/build-installer.py dist/Hadith.to-Desktop-v0.5.11-win-x64-sync.zip
 ```
 
 Read `VERSION` for the current release version. Both artifacts are written to `dist/`. Extract the portable ZIP into a fresh directory and run `Hadith.to Desktop.exe`. To run the local smoke check instead, run the executable with `--check` in that fresh directory and read `desktop-smoke.txt`. Install or test updates only in a disposable directory, not over your working copy.

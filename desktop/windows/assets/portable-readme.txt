@@ -1,4 +1,4 @@
-HADITH.TO DESKTOP v0.5.10 • SYNC EDITION • WINDOWS x64
+HADITH.TO DESKTOP v0.5.11 • SYNC EDITION • WINDOWS x64
 Extract the whole ZIP to a writable folder. Run Hadith.to Desktop.exe.
 Microsoft Edge Evergreen WebView2 Runtime must already be installed. No Rust
 installer, sign-in or account is needed. This program is unsigned; Windows
