@@ -970,14 +970,6 @@
       <section><h2>Long-term access</h2><p>We want the library to stay free and be maintained for future readers and listeners.</p></section>`);
   }
 
-  function classicsShelf() {
-    const title = ui === "ar" ? "الكتب العربية المسموعة" : ui === "ur" ? "عربی کلاسیکی کتب" : "Arabic Classics";
-    const entries = [
-      ["alfiyyah-ibn-malik", "ألفية ابن مالك", "Alfiyyat Ibn Mālik"],
-      ["aqidah-tahawiyyah", "العقيدة الطحاوية", "Al-ʿAqīdah al-Ṭaḥāwiyyah"]
-    ];
-    return `<section class="shelf" id="arabicWordLibrary" aria-labelledby="arabicWordLibraryTitle" style="order:7;width:100%;margin-top:40px;scroll-margin-top:88px"><h2 id="arabicWordLibraryTitle">${title}</h2><ol class="index">${entries.map(([id, ar, en]) => `<li><a href="/arabic-book?book=${id}"><span class="nm" dir="auto">${ui === "en" ? en : ar}</span><small lang="ar" dir="rtl">${ui === "en" ? ar : ""}</small></a></li>`).join("")}</ol></section>`;
-  }
   function home() {
     st.page = "home"; frame(); document.title = "Hadith — Read, Search & Listen | hadith.to";
     const l = last(), total = cols.reduce((a, c) => a + c.count, 0), ur = cols.reduce((a, c) => a + (c.ua || 0), 0), main6 = cols.slice(0, 6);
@@ -986,9 +978,8 @@
     main.innerHTML = `<div class="page front"><span class="banner-m" role="img" aria-label="الحديث النبوي"></span><form class="homeseek" data-form="home" role="search"><label>${I.search}<span class="sr">Search</span><input id="hq" autocomplete="off" enterkeyhint="search" placeholder="Search books, words, numbers…"><button aria-label="Search">${I.right}</button></label></form><i class="orn"></i>
       <h1 class="sr">hadith.to</h1>${SITE.home ? `<p class="home-intro" dir="auto">${esc(SITE.home)}</p>` : ""}<div class="shelves">${(() => { const S = [["The Six Books", "الكتب الستة", "صحاح ستہ", ["bukhari","muslim","abudawud","tirmidhi","nasai","ibnmajah"]], ["Other Major Collections", "مصنفات كبرى أخرى", "دیگر بڑے مجموعے", ["malik","darimi","musnad-ahmad","ibn-khuzaymah","al-muntaqa-ibn-al-jarud"]], ["Hadith of Rulings", "أحاديث الأحكام", "احادیثِ احکام", ["umdat-al-ahkam","bulugh-al-maram","al-ilmam"]], ["Selections and Character", "مختارات وآداب وشمائل", "انتخاب، آداب اور شمائل", ["riyad","mishkat","al-lulu-wal-marjan","al-adab-al-mufrad","shamail"]], ["Forty Hadith", "الأربعينات", "اربعین", ["nawawi40","qudsi40","shahwaliullah40"]]], used = new Set(S.flatMap(x => x[3])), rest = cols.filter(c => !used.has(c.slug)); return [...S.map(([en, ar, ur, sl]) => [ui === "ar" ? ar : ui === "ur" ? ur : en, sl.map(x => cols.find(c => c.slug === x)).filter(Boolean)]), [ui === "ar" ? "أخرى" : ui === "ur" ? "دیگر" : "More", rest]].filter(([, g]) => g.length).map(([h, g]) => `<section class="shelf"><h2>${esc(h)}</h2><ol class="index">${g.map(c => `<li><a href="#/c/${c.slug}"><span dir="auto" class="nm">${esc(c.en)}</span><small>${num(c.count)}</small></a></li>`).join("")}</ol></section>`).join(""); })()}</div>
       <i class="orn"></i><p class="go"><a href="${readUrl(l.b, l.n, l.c)}">${recent.length ? "Continue Reading" : "Start Reading"}</a><button data-do="home-listen">Listen</button><a href="#/today">Hadith of the Day</a></p>
-      ${rec.length ? `<ul class="lately">${rec.map(r => `<li><a href="${readUrl(r.b, r.n, r.c)}"><span dir="auto">${esc(r.t || "")}</span><small dir="auto">${esc(shortName(bySlug[r.c]))} ${esc(dg(r.n || ""))}</small></a></li>`).join("")}</ul>` : ""}${classicsShelf()}</div>`;
-    if (location.hash === "#arabicWordLibrary") requestAnimationFrame(() => $("arabicWordLibrary")?.scrollIntoView({block:"start"}));
-    else scrollTo(0, 0);
+      ${rec.length ? `<ul class="lately">${rec.map(r => `<li><a href="${readUrl(r.b, r.n, r.c)}"><span dir="auto">${esc(r.t || "")}</span><small dir="auto">${esc(shortName(bySlug[r.c]))} ${esc(dg(r.n || ""))}</small></a></li>`).join("")}</ul>` : ""}</div>`;
+    scrollTo(0, 0);
     homeSeen?.disconnect(); root.classList.remove("seekout");
     homeSeen = new IntersectionObserver(([e]) => root.classList.toggle("seekout", !e.isIntersecting), { rootMargin: "-72px 0px 0px 0px" });
     homeSeen.observe(main.querySelector(".homeseek"));
@@ -1180,6 +1171,11 @@
   }
   const PAGES = { __proto__: null, collections: collectionsPage, languages: languagesPage, library: libraryPage, help: helpPage, about: aboutPage, community: communityPage, corrections: correctionsPage };
   function route() {
+    if(window.ipc && /^\/arabic-book(?:\/|$)/.test(location.pathname)){
+      nav("#/catalog",true);
+      toast("This book isn’t available in the desktop library.");
+      return;
+    }
     const id = ++st.view, [, page, a, b, c] = here().split("/");
     if(page==="catalog"||(!cols.length&&!page)){ 
       stopWatch(); closeMenu(); root.classList.remove("full","ctl"); 
