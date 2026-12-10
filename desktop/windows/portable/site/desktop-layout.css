@@ -1,0 +1,463 @@
+/* Windows desktop: space above the edge, responsive controls, and room to scroll. */
+:root { --desktop-inset: max(12px, env(safe-area-inset-bottom, 0px)); }
+html { scroll-padding-bottom: calc(var(--audio) + var(--desktop-inset) + 24px); }
+#shell { padding-bottom: calc(var(--audio) + var(--tab) + var(--desktop-inset) + 24px); }
+#player { bottom: var(--desktop-inset); border: 1px solid var(--line); border-radius: 16px; margin-inline: 12px; box-shadow: var(--shadow); max-height: calc(100dvh - var(--desktop-inset) - 24px); overflow: auto; }
+@media (max-width: 780px), (max-height: 500px) {
+  :root.ctl { --audio: 132px; }
+  #player { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-content: center; padding: 6px 12px !important; gap: 4px 8px; height: 132px; }
+  :root:not(.ctl) #player { display: none; }
+  #player .m { grid-column: 1 / -1; order: 0; min-width: 0; }
+  #player .l, #player .r { gap: 2px; justify-content: flex-start; }
+  #player .r { justify-content: flex-end; }
+  #player .l .ic, #player .r .ic, #player .r .pill { width: 34px; height: 40px; }
+  #player #pp { width: 44px; height: 44px; }
+}
+
+/* Always show the desktop reader’s control names, including at narrow widths. */
+body[data-page=read] :is(#top,#toolbar) :is([data-do=picker].desk,[data-do=mode],[data-do=audio],[data-do=more],[data-do=lang],[data-do=acct],[data-do=full],[data-do=spk],[data-do=tp],[data-do=find].mob) { width:auto; grid-auto-flow:column; align-items:center; column-gap:5px; padding-inline:7px; white-space:nowrap; flex-shrink:0; }
+body[data-page=read] :is(#top,#toolbar) :is([data-do=picker].desk,[data-do=mode],[data-do=audio],[data-do=more],[data-do=lang],[data-do=acct],[data-do=full],[data-do=spk],[data-do=tp],[data-do=find].mob)::before { order:2; position:static; inset:auto; width:auto; height:auto; margin:0; background:none; transform:none; content:var(--desktop-control-label); font:600 12px/1.1 var(--sans,system-ui); }
+body[data-page=read] :is(#top,#toolbar) [data-do=picker].desk { --desktop-control-label:"Books"; }
+body[data-page=read] :is(#top,#toolbar) [data-do=mode] { --desktop-control-label:"View"; }
+body[data-page=read] :is(#top,#toolbar) [data-do=audio],body[data-page=read] #toolbar [data-do=spk] { --desktop-control-label:"Audio"; }
+body[data-page=read] :is(#top,#toolbar) [data-do=more] { --desktop-control-label:"More"; }
+body[data-page=read] #top [data-do=lang] { --desktop-control-label:"Language"; }
+body[data-page=read] #top [data-do=acct] { --desktop-control-label:"Display"; }
+body[data-page=read] #top [data-do=find].mob { --desktop-control-label:"Search"; }
+body[data-page=read] #top [data-do=full] { --desktop-control-label:"Exit full screen"; }
+body[data-page=read] #toolbar .tplay { --desktop-control-label:"Play"; grid-auto-flow:column; }
+body[data-page=read] #toolbar .tplay.on { --desktop-control-label:"Pause"; }
+body[data-page=read] #top .seek { min-width:0; }
+body[data-page=read] #top .seek > span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+@media(max-width: 640px) {
+  body[data-page=read] #top { height:auto!important; min-height:53px; flex-wrap:wrap; justify-content:flex-end; padding-inline:10px!important; gap:0 6px; }
+  body[data-page=read] #top .right { flex-wrap:wrap; justify-content:flex-end; gap:0 2px; max-width:100%; }
+  body[data-page=read] #toolbar { flex-wrap:wrap; height:auto!important; min-height:60px; gap:0; padding-inline:8px; }
+  body[data-page=read] #toolbar .place { min-width:min(105px,100%); }
+  body[data-page=read] :is(#top,#toolbar) :is(.ic,.pill):not(.place) { padding-inline:4px; gap:3px; }
+}
+.desk-dl-button{margin:4px;padding:7px 9px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;font:600 12px/1.2 system-ui;white-space:nowrap;cursor:pointer}
+#side .desk-dl-button{margin:8px;max-width:calc(100% - 16px);white-space:normal}
+#desktop-downloads-panel{position:fixed;z-index:1600;inset:12px 12px auto auto;width:min(410px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);background:var(--bg);color:var(--ink);padding:15px;font:14px/1.4 system-ui}
+#desktop-downloads-panel[hidden]{display:none} #desktop-downloads-panel header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#desktop-downloads-panel button,#desktop-downloads-panel select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin:2px;font:600 12px system-ui}
+#desktop-downloads-panel .desk-dl-row{display:flex;align-items:center;justify-content:space-between;min-height:41px;border-top:1px solid var(--line);gap:5px}
+#desktop-downloads-panel progress,#desktop-downloads-panel audio{width:100%;display:block}
+@media(max-width:640px){#top .right{flex-wrap:wrap}#toolbar{flex-wrap:wrap;height:auto!important} .desk-dl-button{padding:5px 6px}}
+
+/* Compact per-narration audio download control, inside exact-ID reading rows. */
+.desk-dl-mini{box-sizing:border-box;display:inline-grid;place-items:center;width:30px;height:30px;padding:4px;flex:none;border:1px solid transparent;border-radius:7px;background:none;color:var(--ink);cursor:pointer;vertical-align:middle}
+.desk-dl-mini svg{width:17px;height:17px}
+.desk-dl-mini:is(:hover,:focus-visible,[aria-expanded="true"]){border-color:var(--line);background:var(--bg);outline-offset:2px}
+.desk-dl-card-edge{float:inline-end;margin-inline-start:4px;margin-block-start:2px}
+#desktop-track-menu[hidden]{display:none}
+#desktop-track-menu{position:fixed;z-index:1750;box-sizing:border-box;width:min(258px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:5px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);font:13px/1.35 system-ui}
+#desktop-track-menu button{display:block;width:100%;min-height:33px;padding:6px 9px;border:0;background:none;color:inherit;text-align:start;border-radius:7px}
+#desktop-track-menu button:hover:not(:disabled),#desktop-track-menu button:focus-visible{background:var(--line);outline-offset:-2px}
+#desktop-track-menu button:disabled{opacity:.55;cursor:default}
+#desktop-track-menu button:last-child{margin-top:4px;border-top:1px solid var(--line)}
+#desktop-track-menu > div{padding:8px}
+@media(max-width:640px){.desk-dl-mini{width:28px;height:28px}}
+
+.desktop-topic-list{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.desktop-context-back{display:inline-flex;align-items:center;gap:4px;flex:none;white-space:nowrap;border:0;background:none;color:var(--ink);padding:4px 7px;font:600 12px system-ui;cursor:pointer}
+.desktop-context-back:hover,.desktop-context-back:focus-visible{border-radius:7px;background:var(--line)}
+@media(max-width:991px){#top .desktop-context-back{display:none}#toolbar .desktop-context-back{padding:4px 5px}}
+.desktop-sync-page{max-width:780px;margin:40px auto;padding:0 18px;min-height:62vh}
+.desktop-sync-head{border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--bg)}
+.desktop-sync-head h1{margin:4px 0 10px}.desktop-sync-kicker{font:600 11px system-ui;letter-spacing:.1em;color:var(--ink2)}
+.desktop-sync-actions{display:flex;flex-wrap:wrap;gap:8px}.desktop-sync-head p{line-height:1.45}
+.desktop-sync-status{margin:16px 0}.desktop-sync-page progress{width:100%;max-width:420px}
+.desktop-sync-books{list-style:none;margin:18px 0;padding:0}
+.desktop-sync-books li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.desktop-sync-books li>div{min-width:170px;flex:1}.desktop-sync-books small{display:block;color:var(--ink2)}
+
+/* Desktop navigation stays available on every app route, including the empty catalog. */
+@media screen {
+  :root.full #side { display:flex!important }
+  #side .head { order:-3 }
+  #side .desktop-primary { order:-2 }
+  #side #desktop-downloads-open { order:-1; align-self:stretch; margin:4px 0 8px; min-height:36px }
+  #side #desktop-library-sync { display:none }
+  #tabs { display:none!important }
+  @media (max-width:991px) {
+    :root,:root[data-side=rail] { --tab:0px }
+    :root #side,:root.full #side { position:sticky; inset:0 0 auto; z-index:1130; width:100%; padding:5px 7px; display:flex!important; flex-direction:row; flex-wrap:wrap; gap:3px 6px; border:0; border-bottom:1px solid var(--line); background:var(--bg); overflow:visible; align-items:stretch }
+    #side > :not(.desktop-primary):not(#desktop-downloads-open) { display:none }
+    #side .desktop-primary { display:flex; flex:1 1 min(100%,340px); flex-wrap:wrap; gap:2px; }
+    :root #side .desktop-primary a.item { width:auto; flex:1 0 auto; padding:4px 6px; min-height:32px; height:auto; flex-direction:row; justify-content:center; line-height:1.3; font-size:12px; }
+    #side .desktop-primary svg { display:none }
+    #side #desktop-downloads-open { margin:0; flex:1 0 auto; min-height:32px; white-space:nowrap }
+    #top,#toolbar,.par-head { position:relative; top:auto!important }
+    .reader .hadith { scroll-margin-top:112px }
+  }
+  .reader .hadith { min-width:0 }
+  .reader.par .hadith { display:block }
+  .reader .desktop-reader-text { min-width:0; overflow-wrap:anywhere }
+  .reader .desktop-reader-text :is(.v,.desktop-reader-cell) { min-width:0 }
+  .reader .desktop-reader-text .v.ar { direction:rtl; text-align:right }
+  .reader .desktop-reader-text .v.en { direction:ltr; text-align:left }
+  .reader .desktop-reader-text :is(.v.ar,.v.en,.v.ur) { margin-block-start:0 }
+  .reader .desktop-par,.reader .desktop-pair { display:grid; direction:ltr; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:clamp(18px,4vw,54px) }
+  .reader .desktop-pair .v.ar { grid-column:2; grid-row:1 }
+  .reader .desktop-pair :is(.v.en,.v.ur,.v.none) { grid-column:1; grid-row:1 }
+  .reader .desk-dl-card-edge { float:none; display:flex; justify-content:flex-end; margin:0 0 4px }
+  @media (max-width:860px) {
+    .reader .desktop-par,.reader .desktop-pair { grid-template-columns:minmax(0,1fr); gap:12px }
+    .reader .desktop-pair > :is(.v.ar,.v.en,.v.ur,.v.none) { grid-column:auto; grid-row:auto }
+    .reader .desktop-par > [data-lang=ar] { order:-1 }
+  }
+}
+@media screen and (min-width:992px) {
+  :root.full { --side:220px }
+  :root.full[data-side=rail] { --side:64px }
+  .reader:not(.par):has(.desktop-pair) { width:min(920px,100% - 64px) }
+  :root.comp .reader:not(.par):has(.desktop-pair) { width:min(920px,100% - 417px) }
+}
+
+/* Match native-only controls to the reader's color and focus tokens. */
+#side #desktop-downloads-open,
+#desktop-downloads-panel :is(button,select),
+#desktop-track-menu button { font-family:var(--sans,system-ui); }
+#side #desktop-downloads-open { text-align:start; }
+#side #desktop-downloads-open:hover,
+#desktop-downloads-panel button:hover:not(:disabled),
+#desktop-track-menu button:hover:not(:disabled),
+.reader .desk-dl-card-edge .ic:hover,
+.reader .desk-dl-card-edge .desk-dl-mini:hover { background:var(--fill); color:var(--ink); }
+#side #desktop-downloads-open:focus-visible,
+#desktop-downloads-panel :is(button,select):focus-visible,
+#desktop-track-menu button:focus-visible,
+.reader .desk-dl-card-edge button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+#desktop-downloads-panel progress,.desktop-sync-page progress { accent-color:var(--accent); }
+@media(max-width:991px) { #side #desktop-downloads-open { text-align:center; } }/* Labels stay under the glyphs without taking over the compact transport. */
+#player .r .ic.desktop-player-labeled {
+  inline-size:auto; min-inline-size:42px; block-size:42px; padding:2px 4px;
+  display:grid; grid-template-columns:auto; grid-template-rows:22px auto; gap:1px;
+  place-items:center; align-content:center;
+}
+#player .desktop-player-labeled > span { font:600 10px/1.1 system-ui,sans-serif; white-space:nowrap; }
+#player .desktop-player-labeled > svg { grid-row:1; }
+#player .desktop-player-labeled > span { grid-row:2; }
+
+/* Desktop route rail: a fixed icon column, a clear current-page marker and a separate topic return. */
+@media screen {
+  #side .desktop-home-row { direction:ltr; display:flex; align-items:stretch; gap:4px; min-width:0; }
+  #side .desktop-home-row > a { flex:1 1 auto; min-width:0; }
+  :root body #side .desktop-primary .item[aria-current=page] {
+    color:var(--ink); background:var(--fill2); font-weight:750; border-radius:8px;
+    box-shadow:inset 3px 0 var(--now,var(--accent));
+  }
+  #side .desktop-primary .item:focus-visible,.desktop-topic-back:focus-visible {
+    outline:2px solid var(--accent); outline-offset:-2px;
+  }
+  #side .desktop-primary .item > svg { flex:0 0 18px; width:18px; height:18px; }
+  .desktop-topic-back {
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    flex:none; padding:4px 8px; min-height:40px; white-space:nowrap;
+    border:1px solid var(--line2); border-radius:8px; background:var(--bg);
+    color:var(--ink); font:700 13px/1.15 var(--sans,system-ui); cursor:pointer;
+  }
+  .desktop-topic-back > svg { flex:none; width:16px; height:16px; }
+  .desktop-topic-back:hover { background:var(--fill2); }
+  #side #desktop-downloads-open { display:flex; align-items:center; gap:12px; padding:8px 12px; min-height:40px; }
+  #side #desktop-downloads-open::before {
+    content:""; width:18px; height:18px; flex:none; background:currentColor;
+    mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  :root:has(#desktop-downloads-panel:not([hidden])) #side #desktop-downloads-open {
+    color:var(--ink); background:var(--fill2); box-shadow:inset 3px 0 var(--now,var(--accent));
+  }
+  @media (min-width:992px) {
+    :root[data-side=rail]:has(.desktop-topic-back) { --side:228px; }
+    :root[data-side=rail]:not(:has(.desktop-topic-back)) { --side:142px; }
+    :root[data-side=rail]:not(:has(.desktop-topic-back)) #side .head {
+      flex-direction:row; align-items:center; justify-content:space-between; height:53px; padding-inline:8px;
+    }
+    :root[data-side=rail]:not(:has(.desktop-topic-back)) #side .desktop-primary .item {
+      flex-direction:row; justify-content:flex-start; gap:8px; min-height:40px; height:auto; padding:8px 10px; font-size:12px;
+    }
+    :root[data-side=rail]:not(:has(.desktop-topic-back)) #side #desktop-downloads-open {
+      flex-direction:row; gap:8px; font-size:12px; padding:8px 10px; text-align:start; white-space:nowrap;
+    }
+    :root[data-side=rail]:has(.desktop-topic-back) #side .head {
+      flex-direction:row; align-items:center; justify-content:space-between; height:53px; padding-inline:8px;
+    }
+    :root[data-side=rail]:has(.desktop-topic-back) #side .desktop-primary .item {
+      flex-direction:row; justify-content:flex-start; gap:12px; min-height:40px; height:auto; padding:8px 12px; font-size:14px;
+    }
+  }
+  @media (max-width:991px) {
+    #side .desktop-home-row { flex:1 0 auto; }
+    #side .desktop-primary .item > svg { display:block; flex-basis:14px; width:14px; height:14px; }
+    .desktop-topic-back { min-height:34px; font-size:12px; padding-inline:7px; }
+    .desktop-topic-back > svg { width:14px; height:14px; }
+    #side #desktop-downloads-open { justify-content:center; gap:5px; padding:4px 8px; min-height:32px; font-size:12px; }
+    #side #desktop-downloads-open::before { width:14px; height:14px; }
+  }
+}
+
+/* Verified offline glosses below the word; word triggers can still seek audio. */
+:is(#top,#toolbar) .desktop-gloss-switch { min-width:max-content; padding-inline:10px; }
+:is(#top,#toolbar) .desktop-gloss-switch[aria-pressed=true] { box-shadow:inset 0 -2px var(--accent); font-weight:750; }
+.desktop-gloss-word {
+  display:inline; border:0; margin:0; padding:0; background:none; color:inherit; font:inherit;
+  text-decoration:underline dotted; text-decoration-thickness:1px; text-underline-offset:.13em; cursor:pointer;
+}
+.desktop-gloss-word:is(:hover,:focus-visible,[aria-expanded=true]) {
+  outline-offset:2px; border-radius:3px; background:var(--fill2);
+}
+#desktop-word-gloss {
+  position:fixed; z-index:1800; width:min(285px,calc(100vw - 16px)); max-height:calc(100dvh - 16px); overflow:auto;
+  padding:10px 12px; border:1px solid var(--line2); border-radius:12px;
+  color:var(--ink); background:var(--bg); box-shadow:var(--shadow); font:14px/1.4 system-ui;
+}
+#desktop-word-gloss header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:5px; }
+#desktop-word-gloss strong { font:600 25px/1.35 var(--ar),serif; }
+#desktop-word-gloss p { margin:2px 0 6px; }
+#desktop-word-gloss p[lang=ur] { font:400 19px/1.65 var(--ar),serif; }
+#desktop-word-gloss small { display:block; color:var(--ink2); }
+#desktop-word-gloss button { border:1px solid var(--line2); border-radius:6px; padding:5px 8px; background:none; color:inherit; cursor:pointer; }
+#desktop-word-gloss > button { margin-top:6px; }
+
+/* Exact playback choices on offline narration rows only. */
+.hadith .desk-row-voices{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;vertical-align:middle}
+.hadith .desk-row-voices button[data-play-lang]{display:inline-flex;gap:3px;align-items:center;min-height:28px;padding:3px 6px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:6px;font:600 .7rem/1.15 system-ui;color:var(--ink2);background:transparent;cursor:pointer}
+.hadith .desk-row-voices button[data-play-lang]:is(:hover,.playing){color:var(--accent);border-color:currentColor}
+.hadith .desk-row-voices button[data-play-lang] svg{width:11px;height:11px;display:block}
+
+.desktop-gloss-under { ruby-position: under; }
+.desktop-gloss-under rt { max-inline-size:min(11em,30vw); padding-block-start:.15em; }
+.desktop-gloss-under .gloss-line[lang=ur] { padding-block-end:.15em; }
+.desktop-gloss-under .desktop-gloss-word { vertical-align: baseline; }
+
+@font-face {
+  font-family: "Desktop Urdu Nastaliq";
+  src: url("/fonts/noto-nastaliq-urdu-arabic.woff2") format("woff2");
+  font-style: normal; font-weight: 400; font-display: swap;
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC;
+}
+.desktop-gloss-under .desktop-gloss-lines {
+  display: inline-grid; grid-template-columns: minmax(0,1fr);
+  gap: .12em; vertical-align: top; max-inline-size: min(11em,30vw);
+}
+.desktop-gloss-under rt .desktop-gloss-lines [lang=ur],
+#desktop-word-gloss p[lang=ur] {
+  font-family: "Desktop Urdu Nastaliq", "Urdu Typesetting", var(--ar), serif;
+  font-weight: 400; line-height: 1.9;
+}
+/* Desktop bilingual annotations participate in normal line sizing instead of
+   overflowing the automatic ruby line box when Nastaliq descenders wrap. */
+.v.ar:has(.desktop-gloss-under) { line-height: 1.8; }
+.desktop-gloss-under {
+  display:inline-grid; grid-template-columns:minmax(0,auto);
+  grid-template-rows:auto auto; align-items:start; justify-items:center;
+  box-sizing:border-box; vertical-align:baseline; padding-block-end:.42em;
+  margin-inline:.1em; row-gap:.08em;
+}
+.desktop-gloss-under > .desktop-gloss-word {
+  grid-row:1; white-space:nowrap; line-height:1.4;
+}
+.desktop-gloss-under > rt {
+  display:block; grid-row:2; min-inline-size:0; padding:0;
+  max-inline-size:min(12em,34vw); line-height:1.4; text-align:center;
+}
+.desktop-gloss-under .desktop-gloss-lines {
+  display:grid; width:max-content; max-inline-size:min(12em,34vw);
+}
+.desktop-gloss-under .gloss-line { overflow-wrap:anywhere; }
+.desktop-gloss-under .gloss-line[lang=ur] { padding-block-end:.12em; }
+
+
+/* Noto Nastaliq Urdu font distribution notice
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/nastaliq)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+*/
+
+.hadith .hbar { flex-wrap:wrap; gap:6px 8px; margin-inline:0; }
+.hadith .desk-row-actions { display:flex; margin-inline-start:auto; gap:2px; flex-wrap:wrap; }
+.hadith .desk-export { display:inline-flex; align-items:center; justify-content:center; gap:5px; width:auto; min-height:34px; padding:5px 8px; font:600 12px/1.2 system-ui; }
+.hadith .desk-export svg { width:16px; height:16px; }
+.hadith .desk-row-voices button[data-play-lang] { min-height:34px; padding-inline:8px; }
+.hadith .desk-dl-card-edge { flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:6px 10px; }
+@media(max-width:720px) {
+  .hadith .hbar .desk-row-voices { order:1; flex:1 0 100%; }
+  .hadith .hbar .desk-row-actions { margin-inline-start:0; }
+  .hadith .desk-row-actions .ic { width:34px; height:38px; }
+  body[data-page=read] :is(#top,#toolbar) { gap:4px 6px; }
+  body[data-page=read] :is(#toolbar,#top .right) { justify-content:flex-start; }
+}
+@media(max-width:991px) {
+  :root #side #desktop-update-open { display:block; min-height:32px; margin:0; flex:1 0 auto; }
+}
+:root[data-desktop-controls=compact] .hadith .desk-row-actions .ic { width:34px; height:36px; }
+:root[data-desktop-controls=compact] .hadith .desk-row-voices button[data-play-lang],
+:root[data-desktop-controls=compact] .hadith .desk-export { padding-inline:6px; }
+
+.desktop-setting-label { font:600 12px/1.4 system-ui; margin:.6rem 0 .25rem; color:var(--ink2); }
+
+#side .desktop-sidebar-toggle { display:inline-flex; align-items:center; gap:4px; width:auto; min-height:34px; padding:4px 7px; font:600 11px/1.2 system-ui; }
+#side .desktop-sidebar-toggle svg { width:14px; height:14px; flex:none; }
+@media(min-width:992px) {
+  :root[data-side=rail]:has(.desktop-topic-back) { --side:142px; }
+  :root[data-side=rail] #side .desktop-home-row { flex-wrap:wrap; }
+  :root[data-side=rail] #side .desktop-topic-back { flex:1 1 100%; min-height:32px; padding:4px; font-size:11px; }
+  :root[data-side=rail] #side .desktop-primary .item { justify-content:flex-start; min-height:36px; }
+  :root[data-side=rail] #side .desktop-sidebar-toggle { margin-inline-start:auto; }
+  :root[data-side=rail] #side > .group:not(.desktop-primary),:root[data-side=rail] #side > hr { display:none; }
+}
+@media(max-width:991px) {
+  :root #side > .head { display:flex; flex-direction:row; height:auto; padding:0; align-self:flex-start; order:2; }
+  :root #side .head .brand { display:none; }
+  :root[data-side=rail] #side { padding:2px 5px; gap:2px 4px; }
+  :root[data-side=rail] #side .desktop-primary a.item { min-height:28px; padding:3px 5px; font-size:11px; }
+  :root[data-side=rail] #side :is(#desktop-downloads-open,#desktop-update-open,.desktop-sidebar-toggle) { min-height:28px; padding:3px 5px; font-size:11px; }
+}
+
+#desktop-updater-panel {
+  position:fixed; inset:auto 16px 84px auto; z-index:1730;
+  box-sizing:border-box; width:min(340px,calc(100vw - 32px));
+  max-height:calc(100dvh - 100px); overflow:auto;
+  border:1px solid var(--line); border-radius:12px; padding:16px;
+  background:var(--bg); color:var(--ink); box-shadow:var(--shadow);
+}
+#desktop-updater-panel[hidden] { display:none; }
+#desktop-updater-panel [role=status] { color:var(--ink); margin:.6rem 0; }
+#desktop-updater-panel small { color:var(--ink2); }
+#desktop-updater-panel .pill {
+  color:var(--ink); background:var(--fill); border:1px solid var(--line2);
+  min-height:34px; padding:5px 10px;
+}
+#desktop-updater-panel .pill[hidden] { display:none; }
+#desktop-updater-panel .pill:hover:not(:disabled) { background:var(--fill2); }
+#desktop-updater-panel .pill:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media(min-width:992px) {
+  :root[data-side=rail] #side { width:var(--side); }
+  :root[data-side=rail]:not(.full):has(.desktop-primary) { --side:116px; }
+  :root[data-side=rail] #side .desktop-primary .item[data-dest] {
+    flex-direction:column; justify-content:center; gap:4px; padding:6px 4px;
+    min-height:41px; text-align:center; line-height:1.15;
+  }
+  :root[data-side=rail] #side .desktop-sidebar-toggle { margin-inline:auto; }
+  :root[data-side=rail] #side #desktop-downloads-open { display:block; text-align:center; padding-inline:4px; }
+  :root[data-side=rail] #side #desktop-downloads-open::before { display:none; }
+}
+@media(max-width:991px) {
+  :root[data-side=rail] #side .desktop-primary { flex:1 1 auto; }
+  :root[data-side=rail] #side .desktop-primary a[data-dest]:not([data-dest=home]):not([data-dest=read]):not([data-dest=search]):not([aria-current=page]),
+  :root[data-side=rail] #side :is(#desktop-downloads-open,#desktop-update-open) { display:none; }
+}
+/* Keep the mode toggle reachable in both narrow navigation states. */
+@media(max-width:991px) { :root #side > .head { display:flex!important; } }
+
+.desktop-gloss-switch svg,.desktop-reading-back svg { width:15px;height:15px;flex:none; }
+.desktop-gloss-switch,.desktop-reading-back { gap:5px; }
+:root[data-desktop-gloss-size=s] { --desktop-gloss-size:11px; }
+:root[data-desktop-gloss-size=m] { --desktop-gloss-size:13px; }
+:root[data-desktop-gloss-size=l] { --desktop-gloss-size:17px; }
+ruby.desktop-gloss-under.word-gloss > rt { font-size:var(--desktop-gloss-size,13px); }
+#desktop-reader-top {
+  position:fixed; z-index:70; inset-inline-end:16px; bottom:calc(var(--audio) + var(--desktop-inset) + 14px);
+  min-height:36px; padding:5px 10px; gap:5px; box-shadow:var(--shadow);
+  color:var(--ink); background:var(--fill); border:1px solid var(--line2);
+}
+#desktop-reader-top[hidden] { display:none; }
+#side :is(#desktop-update-open,#desktop-downloads-open){
+  min-height:40px; margin-inline:0; max-width:none; align-self:stretch; box-sizing:border-box;
+}
+@media (min-width:992px) {
+  #side :is(#desktop-update-open,#desktop-downloads-open){justify-content:flex-start;text-align:start;padding-inline:12px;margin-block:3px;}
+  :root[data-side=rail] #side :is(#desktop-update-open,#desktop-downloads-open){text-align:center;justify-content:center;padding-inline:4px;}
+}
