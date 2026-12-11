@@ -130,7 +130,7 @@ def main():
             return
         require(os.name == "nt", "--build requires Windows x64 with MSVC")
         env = os.environ.copy()
-        for key in ("HADITH_DESKTOP_UPDATE_PUBKEY", "HADITH_DESKTOP_EMBEDDED_VERSION"):
+        for key in ("HADITH_DESKTOP_UPDATE_PUBKEY", "HADITH_DESKTOP_EMBEDDED_VERSION", "HADITH_TEST_CANDIDATE"):
             env.pop(key, None)
         run(["cargo", "test", "--locked", "--target", TARGET], env=env)
         run([sys.executable, str(ROOT / "tools/build-portable.py")], env=env)
