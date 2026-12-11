@@ -45,6 +45,7 @@ class RealGitFixtures(unittest.TestCase):
         p=self.repo/"scripts"/"verify-content-release.mjs"
         p.parent.mkdir(exist_ok=True)
         p.write_text(code,encoding="utf-8")
+        (p.parent/"test-content-search-builder.py").write_text("print('builder fixture')\n",encoding="utf-8")
         (p.parent/"test-reader-search.py").write_text("print('offline fixture')\n",encoding="utf-8")
         self.cmd("add","-A")
         self.cmd("commit","-qm","fixture")

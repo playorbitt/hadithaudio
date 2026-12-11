@@ -8,7 +8,7 @@ The repository has five verification lanes: web, API, content/search, audio/timi
 | API | Worker source, SQL migrations and API static input lock | Real Worker source passes dependency-isolated HTTP contract tests; migrations apply to disposable SQLite |
 | Content | Text, translations, gloss, search builders and manifests | Provenance/format fixtures and deterministic offline search build/augmentation check |
 | Audio | Catalog bindings, links, timing metadata and audio validation | Catalog/timing integrity fixture; not corpus-wide playback or live media access |
-| Windows | Desktop source and embedded shell | Unsigned reproducible build validation from checked-in Windows sources; no signing, uploads or updater changes |
+| Windows | Desktop source and embedded shell | Unsigned build and smoke-test validation from checked-in Windows sources; no signing, uploads or updater changes |
 
 Shared data and checks select all directly affected lanes. For example, public gloss/search data selects web and content, the public Bukhari Urdu integration selects web and audio, and the API Urdu binding selects API and audio. Unrecognized paths conservatively select all lanes. Renames/deletions select the original and destination owners.
 

@@ -1,10 +1,6 @@
 name: Windows desktop
 
 on:
-  pull_request:
-    paths:
-      - 'desktop/windows/**'
-      - '.github/workflows/windows-desktop.yml'
   workflow_dispatch:
     inputs:
       build_installer:

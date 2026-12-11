@@ -14,7 +14,7 @@ COMPONENTS=("web","api","content","audio","windows")
 RULES={
     "web":("public/*","port/*","releases/web-baseline/assets/*","releases/web-baseline/manifest.json","releases/web-baseline/al-adab*", "releases/web-baseline/hadithto-apex-*","scripts/verify-web-baseline.mjs","scripts/build-al-adab-reader-link.mjs","scripts/build-home-first-content.mjs","scripts/test-home-first-content.mjs","scripts/*header*","scripts/build-single-home-wordmark.mjs","scripts/test-reader-header.mjs","scripts/rehearse-*static*","scripts/rehearse-web-rollback.py"),
     "api":("worker/*","migrations/*","wrangler.jsonc","scripts/sync-site.sh","releases/web-baseline/hadithaudio-static-*","scripts/verify-api-release.*","scripts/verify-api-migrations.py"),
-    "content":("releases/content/*","scripts/verify-content-release.mjs","scripts/test-reader-search.py","scripts/test-content-search-builder.py","scripts/lib/release-files.mjs","public/arabic-book-gloss/*","public/shamail/*.json","port/beta/book-notes/*","public/search-data/*","public/translation/*","public/ed/*","scripts/add-hadithto-search.py","scripts/build-search.py","scripts/*gloss*","scripts/*translation*","scripts/check-corpus-encoding.py"),
+    "content":("releases/content/*","scripts/verify-content-release.mjs","scripts/test-reader-search.py","scripts/test-content-search-builder.py","scripts/lib/release-files.mjs","public/arabic-book-gloss/*","public/shamail/*.json","port/beta/book-notes/*","public/search-data/*","public/translation/*","public/ed/*","public/recitation/*.json","scripts/add-hadithto-search.py","scripts/build-search.py","scripts/*gloss*","scripts/*translation*","scripts/check-corpus-encoding.py"),
     "audio":("releases/audio/*","scripts/verify-audio-release.mjs","scripts/lib/release-files.mjs","generate-recitation.mjs","scripts/*audio*","scripts/*clip*","scripts/*boundar*","worker/urdu.js","public/bukhari-urdu.js","public/recitation/*","public/audio-index/*","public/timings/*"),
     "windows":("desktop/*","releases/windows/*","scripts/*windows*"),
 }
@@ -80,7 +80,7 @@ def entrypoints(root, component):
                      for p in glob_require(root,"releases/web-baseline/hadithaudio-static-*.lock.json"))
         return tasks
     if component in ("content","audio"):
-        return [["node",f"scripts/verify-{component}-release.mjs","--fixture"]]+([[sys.executable,"scripts/test-reader-search.py"]] if component=="content" else [])
+        return [["node",f"scripts/verify-{component}-release.mjs","--fixture"]]+([[sys.executable,"scripts/test-reader-search.py"],[sys.executable,"-B","scripts/test-content-search-builder.py"]] if component=="content" else [])
     if component=="windows":
         # The launcher is both the CI entry point and the Windows owner's local smoke command.
         return [[sys.executable,"desktop/windows/tools/verify-desktop.py","--build"]]
@@ -98,16 +98,17 @@ def classify_diff(root,before,sha):
 
 def check(root, component):
     c=git(root,"rev-parse","HEAD").decode().strip()
+    pristine=not git(root,"status","--porcelain","--untracked-files=no").strip()
     checked=[]
     tasks=entrypoints(root,component)
     for command in tasks:
         f=next((arg for arg in command[1:] if arg.startswith(("scripts/","desktop/windows/tools/"))),None)
         if not f or not (root/f).is_file():
             raise ValueError("Missing required release verifier: "+str(f))
-        subprocess.run(command,cwd=root,env=strip_env(),timeout=360,check=True)
+        subprocess.run(command,cwd=root,env=strip_env(),timeout=1500 if component=="windows" else 360,check=True)
         checked.append(command[1:])
     return {"schema":1,"component":component,"source_sha":c,"mode":"isolated-fixture","status":"passed",
-            "checks":checked,"limits":MANUAL_NOTE}
+            "checks":checked,"working_tree_clean":pristine,"limits":MANUAL_NOTE}
 
 def stage(root, component, before, candidate, target):
     if target!="isolated-local":
@@ -185,7 +186,7 @@ def main():
             except (ValueError,subprocess.SubprocessError):
                 # New/force-pushed branches should not silently skip CI.
                 items=list(COMPONENTS)
-        matrix={"include":[{"component":c,"runner":"windows-latest" if c=="windows" else "ubuntu-24.04"} for c in items]}
+        matrix={"include":[{"component":c,"runner":"windows-2025" if c=="windows" else "ubuntu-24.04"} for c in items]}
         print(json.dumps({"source_sha":sha,"matrix":matrix,"unknown_count":len(unknown)}))
         if os.environ.get("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as f:

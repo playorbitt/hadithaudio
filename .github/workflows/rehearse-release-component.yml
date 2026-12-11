@@ -27,9 +27,9 @@ permissions:
 
 jobs:
   rehearsal:
-    name: Isolated A / B / A rehearsal
-    runs-on: ${{ inputs.component == 'windows' && 'windows-latest' || 'ubuntu-24.04' }}
-    timeout-minutes: 40
+    name: Isolated fixture A / B / A rehearsal
+    runs-on: ${{ inputs.component == 'windows' && 'windows-2025' || 'ubuntu-24.04' }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:

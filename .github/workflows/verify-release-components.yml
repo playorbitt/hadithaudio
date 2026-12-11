@@ -72,8 +72,8 @@ jobs:
     name: Verify release / ${{ matrix.component }}
     needs: plan
     if: needs.plan.outputs.execute == 'true'
-    runs-on: ${{ matrix.component == 'windows' && 'windows-latest' || 'ubuntu-24.04' }}
-    timeout-minutes: 25
+    runs-on: ${{ matrix.component == 'windows' && 'windows-2025' || 'ubuntu-24.04' }}
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
