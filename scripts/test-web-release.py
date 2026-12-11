@@ -2,6 +2,7 @@ import importlib.util
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+import zipfile
 
 spec = importlib.util.spec_from_file_location("assemble", Path(__file__).with_name("assemble-web-release.py"))
 a = importlib.util.module_from_spec(spec)
@@ -58,6 +59,36 @@ class IntegrityTest(unittest.TestCase):
             self.assertEqual({x["path"] for x in files}, {"index.html","app.css","data.js","s/meta.json","_headers"})
             one = a.build(snap, lock, d/"out")
             self.assertEqual(one, a.build(snap, lock, d/"out2"))
+
+    def test_verified_restore_rejects_bad_digest_and_content(self):
+        spec=importlib.util.spec_from_file_location("restore", Path(__file__).with_name("restore-web-inputs.py"))
+        m=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        with TemporaryDirectory() as t:
+            d=Path(t)
+            snap=d/"input"
+            (snap/"site").mkdir(parents=True)
+            (snap/"darimi").mkdir()
+            (snap/"site/a.json").write_bytes(b"{}")
+            (snap/"darimi/b.json").write_bytes(b"{}")
+            lock=d/"lock.json"
+            rows=a.capture(snap, lock)
+            good=d/"archive.zip"
+            with zipfile.ZipFile(good,"w") as z:
+                for row in rows:
+                    z.write(snap/row["source"],row["source"])
+            m.restore(good,a.sha(good),lock,d/"ok")
+            self.assertEqual(a.check_inputs(d/"ok",lock),rows)
+            with self.assertRaises(ValueError):
+                m.restore(good,"0"*64,lock,d/"wrong-digest")
+            bad=d/"archive-corrupted.zip"
+            with zipfile.ZipFile(bad,"w") as z:
+                for row in rows:
+                    z.writestr(row["source"],b"[]")
+            with self.assertRaises(ValueError):
+                m.restore(bad,a.sha(bad),lock,d/"wrong-bytes")
+            self.assertFalse((d/"wrong-digest").exists())
+            self.assertFalse((d/"wrong-bytes").exists())
 
     def test_reject_unsafe_paths(self):
         for p in ("../file", "x/../../y", "/absolute", "x//y", "x\\y", ".git/config", "NUL.txt", "x/normal.", "x/credentials.json"):
