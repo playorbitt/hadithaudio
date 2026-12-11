@@ -110,9 +110,9 @@ def fixture_checks(tmp, site):
                 require(mode == "ok", "bad archive unexpectedly accepted: " + mode)
 
 
-def run(args, env=None, timeout=None, cwd=ROOT):
+def run(args, env=None, timeout=None, cwd=ROOT, hide_window=False):
     subprocess.run(args, check=True, cwd=cwd, env=env, timeout=timeout,
-                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) if hide_window else 0)
 
 
 def main():
@@ -139,7 +139,7 @@ def main():
         with ZipFile(archive) as z:
             verify_package(z, site)
             z.extractall(unpacked)
-        run([str(unpacked / EXE), "--check"], env=env, timeout=60, cwd=unpacked)
+        run([str(unpacked / EXE), "--check"], env=env, timeout=60, cwd=unpacked, hide_window=True)
         require((unpacked / "desktop-smoke.txt").read_text(encoding="utf-8").strip() == SMOKE,
                 "native smoke test did not pass")
         print("PASS: verified portable ZIP and unpacked executable --check", flush=True)
