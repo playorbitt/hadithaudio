@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "release": "2026-12-11",
+  "archiveStorage": "private content-addressed release storage",
+  "archives": [
+    {
+      "name": "hadithaudio-static-inputs",
+      "bytes": 169041688,
+      "objects": 3927,
+      "sha256": "6dddf9020efe1fbdada277e8257e52debdc4cb05b1bb00bef20891a2e60e73b2"
+    },
+    {
+      "name": "hadithto-apex-inputs",
+      "bytes": 182925437,
+      "objects": 11362,
+      "sha256": "09f796eedde95944acd5dba673607d98e409ba9d81f83992de171a92fca53e14"
+    }
+  ],
+  "mediaRangeSamples": [
+    {
+      "language": "Arabic",
+      "url": "https://media.hadith.to/hadith-to/audio/bukhari/1.mp3",
+      "totalBytes": 232313,
+      "range": "0-4095",
+      "rangeSHA256": "d6389219311147d5db566e1ab48342451b57725b2e5a05444702143aca185f2c"
+    },
+    {
+      "language": "English",
+      "url": "https://media.hadith.to/nawawi40-english/nawawi40-001.mp3",
+      "totalBytes": 474285,
+      "range": "0-4095",
+      "rangeSHA256": "c7b7309c1f2a8426819d154d74a3d401fb6b110060e2353f86185efeb2602f8d"
+    },
+    {
+      "language": "Urdu",
+      "url": "https://media.hadith.to/bukhari-urdu/bukhari-urdu-0001-0050.mp3",
+      "totalBytes": 53730785,
+      "range": "0-4095",
+      "rangeSHA256": "4eabe781e3285421fd40065ff841345aa92253123984b63ebbbc3942fac66e2a"
+    }
+  ]
+}

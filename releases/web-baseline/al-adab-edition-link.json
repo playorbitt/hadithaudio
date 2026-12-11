@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "edition": "al-adab-al-mufrad-en-v5",
+  "route": "/al-adab-al-mufrad/english-audio-edition/",
+  "verifiedMediaCount": 1326,
+  "mediaPrefix": "editions/al-adab/en-v5/",
+  "mediaNamespaceStrategy": "stable original ID plus content SHA-256; do not replace",
+  "editionPageSHA256": "f85f36991dba100ed5ac4771c9b3972c99ad8236721cc6c1778804bf8b33966c",
+  "baseReaderSHA256": "586687e2bfe474adbe827b23fccc439b16f41344c49bdc4bc275c9c34bfee341",
+  "linkedReaderSHA256": "28619051df9b6fcba0ea417533db3076ddb89ceef89e8111644659f4dd72b9d5",
+  "anchor": "${aboutCol()}${nasaiRecordingIndex()}",
+  "replacement": "${aboutCol()}${SLUG === \"al-adab-al-mufrad\" ? `<p><a class=\"pill\" href=\"/al-adab-al-mufrad/english-audio-edition/\">${ui === \"ar\" ? \"استمع إلى النسخة الإنجليزية\" : ui === \"ur\" ? \"انگریزی آڈیو ایڈیشن سنیں\" : \"Listen to the English audio edition\"}</a></p>` : \"\"}${nasaiRecordingIndex()}"
+}
