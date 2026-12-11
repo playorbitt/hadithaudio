@@ -25,3 +25,4 @@ jobs:
             test -f "$lock" || continue
             python scripts/assemble-web-release.py verify-lock --lock "$lock" || exit
           done
+      - run: node scripts/test-home-first-content.mjs
