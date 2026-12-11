@@ -87,28 +87,63 @@ def entrypoints(root, component):
     raise ValueError("Unknown component")
 
 def strip_env():
-    # No deployment tokens, credentials, or private media inputs are used for any fixture.
-    prefixes=("CLOUDFLARE_","CF_","AWS_","R2_","SPERO_","GITHUB_TOKEN","GH_TOKEN","ACTIONS_","GITHUB_ENV","GITHUB_OUTPUT","GITHUB_PATH","GITHUB_STEP_SUMMARY","GITHUB_STATE")
-    return {k:v for k,v in os.environ.items() if not k.upper().startswith(prefixes)}
+    # Use a minimal build environment rather than guessing every secret name.
+    # These names are tools, OS paths, or locale settings, never service credentials.
+    allowed = {
+        "PATH", "PATHEXT", "HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH",
+        "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "PROGRAMFILES(X86)",
+        "PROGRAMW6432", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "OS",
+        "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE", "TZ",
+        "CARGO_HOME", "RUSTUP_HOME", "CARGO_TARGET_DIR", "RUSTUP_TOOLCHAIN",
+        "CC", "CXX", "RC", "AR", "INCLUDE", "LIB", "LIBPATH", "WINDOWSSDKVERBINPATH",
+        "SDKROOT", "VCTOOLSINSTALLDIR", "VSINSTALLDIR", "TOOLCHAIN_ROOT",
+        "SYSTEM_ARTIFACTSDIRECTORY", "PROCESSOR_ARCHITECTURE", "NUMBER_OF_PROCESSORS",
+        "LD_LIBRARY_PATH", "CI",
+    }
+    return {k:v for k,v in os.environ.items() if k.upper() in allowed}
 
 def classify_diff(root,before,sha):
     raw=git(root,"diff","--no-renames","--name-only","-z",before,sha)
     paths=raw.decode("utf-8","replace").strip("\0").split("\0")
     return classify([path for path in paths if path])
 
-def check(root, component):
+def check(root, component, expected_sha=None):
     c=git(root,"rev-parse","HEAD").decode().strip()
     pristine=not git(root,"status","--porcelain","--untracked-files=no").strip()
-    checked=[]
-    tasks=entrypoints(root,component)
+    planned=c if expected_sha is None else (expected_sha if re.fullmatch(r"[0-9a-f]{40}",expected_sha) else None)
+    result={"schema":1,"component":component,"source_sha":c,"expected_sha":planned,
+            "mode":"isolated-fixture","status":"passed","checks":[],
+            "working_tree_clean":pristine,"limits":MANUAL_NOTE}
+
+    def fail(category, verifier=None, exit_code=None):
+        result["status"]="failed"
+        result["failure"]={"category":category}
+        if verifier:
+            result["failure"]["verifier"]=verifier
+        if exit_code is not None:
+            result["failure"]["exit_code"]=exit_code
+        return result
+
+    if planned!=c:
+        return fail("source-sha-mismatch")
+    try:
+        tasks=entrypoints(root,component)
+    except (ValueError,OSError):
+        return fail("required-input-fixture-unavailable")
     for command in tasks:
         f=next((arg for arg in command[1:] if arg.startswith(("scripts/","desktop/windows/tools/"))),None)
         if not f or not (root/f).is_file():
-            raise ValueError("Missing required release verifier: "+str(f))
-        subprocess.run(command,cwd=root,env=strip_env(),timeout=1500 if component=="windows" else 360,check=True)
-        checked.append(command[1:])
-    return {"schema":1,"component":component,"source_sha":c,"mode":"isolated-fixture","status":"passed",
-            "checks":checked,"working_tree_clean":pristine,"limits":MANUAL_NOTE}
+            return fail("required-verifier-unavailable",f)
+        try:
+            subprocess.run(command,cwd=root,env=strip_env(),timeout=1500 if component=="windows" else 360,check=True)
+        except subprocess.TimeoutExpired:
+            return fail("verifier-timeout",f)
+        except subprocess.CalledProcessError as error:
+            return fail("verifier-exit",f,error.returncode)
+        except OSError:
+            return fail("tool-launch-failed",f)
+        result["checks"].append(command[1:])
+    return result
 
 def stage(root, component, before, candidate, target):
     if target!="isolated-local":
@@ -117,7 +152,7 @@ def stage(root, component, before, candidate, target):
     if before==candidate:
         raise ValueError("Rehearsal needs two distinct revisions")
     stages=[]
-    failure=None
+    rollback_verified=False
     with tempfile.TemporaryDirectory(prefix="hadith-isolated-stage-") as directory:
         directory=Path(directory)
         checkout={}
@@ -128,31 +163,28 @@ def stage(root, component, before, candidate, target):
                 checkout[sha]=dest
             pointer=directory/"active.json"
             def phase(name,sha):
-                # Switch the active isolated fixture slot atomically and record the revision exercised.
                 temp=directory/"active.next"
                 temp.write_text(json.dumps({"sha":sha}),encoding="utf-8")
                 temp.replace(pointer)
                 target_sha=json.loads(pointer.read_text(encoding="utf-8"))["sha"]
-                current=check(checkout[target_sha],component)
-                if current["source_sha"]!=sha:
-                    raise ValueError("The staged version does not match the requested SHA")
+                current=check(checkout[target_sha],component,expected_sha=sha)
                 current.update(phase=name,active_pointer_sha256=hashlib.sha256(pointer.read_bytes()).hexdigest())
                 stages.append(current)
-            phase("before",before)
-            try:
-                phase("candidate",candidate)
-            except (ValueError,OSError,subprocess.SubprocessError) as error:
-                failure=type(error).__name__
-                stages.append({"phase":"candidate","source_sha":candidate,"status":"failed","failure_type":failure})
-            finally:
-                phase("rollback",before)
-            if stages[0]["active_pointer_sha256"]!=stages[-1]["active_pointer_sha256"]:
-                raise ValueError("Rollback did not restore the exact baseline")
+                return current
+            original=phase("before",before)
+            if original["status"]=="passed":
+                try:
+                    phase("candidate",candidate)
+                finally:
+                    rolled=phase("rollback",before)
+                    rollback_verified=(rolled["status"]=="passed"
+                                       and original["active_pointer_sha256"]==rolled["active_pointer_sha256"])
         finally:
             for dest in checkout.values():
                 git(root,"worktree","remove","--force",str(dest))
-    return {"schema":1,"component":component,"target":target,"status":"failed" if failure else "passed",
-            "phases":stages,"limits":MANUAL_NOTE,"remote_deployment":False}
+    successful=rollback_verified and len(stages)==3 and all(p["status"]=="passed" for p in stages)
+    return {"schema":1,"component":component,"target":target,"status":"passed" if successful else "failed",
+            "phases":stages,"rollback_verified":rollback_verified,"limits":MANUAL_NOTE,"remote_deployment":False}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -163,6 +195,7 @@ def main():
     plan.add_argument("--component",choices=("all",*COMPONENTS),default="all")
     checks=sub.add_parser("check")
     checks.add_argument("--component",choices=COMPONENTS,required=True)
+    checks.add_argument("--expected-sha")
     checks.add_argument("--report",type=Path,required=True)
     rehearse=sub.add_parser("stage")
     rehearse.add_argument("--component",choices=COMPONENTS,required=True)
@@ -195,13 +228,13 @@ def main():
                 print("execute="+str(bool(items)).lower(),file=f)
         return
     try:
-        result=check(root,a.component) if a.command=="check" else stage(root,a.component,a.before,a.candidate,a.target)
+        result=check(root,a.component,a.expected_sha) if a.command=="check" else stage(root,a.component,a.before,a.candidate,a.target)
     except (ValueError,OSError,subprocess.SubprocessError) as error:
-        result={"schema":1,"component":a.component,"mode":a.command,"source_sha":sha,"status":"failed","reason":str(error),"limits":MANUAL_NOTE}
+        result={"schema":1,"component":a.component,"mode":a.command,"source_sha":sha,"status":"failed","failure":{"category":"fixture-setup-failed","type":type(error).__name__},"limits":MANUAL_NOTE}
     a.report.parent.mkdir(parents=True,exist_ok=True)
     a.report.write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
     if result["status"]!="passed":
-        print(result.get("reason","Candidate failed; inspect rehearsal report."),file=sys.stderr)
+        print("Verification failed; inspect the scoped JSON receipt.",file=sys.stderr)
         raise SystemExit(1)
 
 if __name__=="__main__":

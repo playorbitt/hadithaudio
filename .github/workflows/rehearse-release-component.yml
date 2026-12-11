@@ -57,5 +57,5 @@ jobs:
         with:
           name: release-rehearsal-${{ inputs.component }}
           path: release-rehearsal-report.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
