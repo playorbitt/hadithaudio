@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "release": "hadithto-web-2026-12-11",
+  "scope": "first-load assets and external manifests; not a complete release",
+  "upstream_git": "a40b47c1651d369f2ae561ded17b23f597ed2c10",
+  "wrangler_version": "4.170.0",
+  "files": [
+    {
+      "id": "reader",
+      "url": "https://hadith.to/app-reader-continuous-d17c380f7a35.js",
+      "sha256": "586687e2bfe474adbe827b23fccc439b16f41344c49bdc4bc275c9c34bfee341",
+      "bytes": 212120,
+      "path": "assets/app-reader-continuous-d17c380f7a35.js"
+    },
+    {
+      "id": "style",
+      "url": "https://hadith.to/app.css?k=2c61dbb6e6",
+      "sha256": "2c61dbb6e694eadfd2c97f7f451a0ca0d071810236f51ba022404d2ed3b6ad15",
+      "bytes": 81856,
+      "path": "assets/app.css"
+    },
+    {
+      "id": "interface-language",
+      "url": "https://hadith.to/lang.js?k=877c505726",
+      "sha256": "877c505726f08fc07abb521529bd20b05f7c78c8a1a5a817fdb01ccddbb9ca01",
+      "bytes": 22587,
+      "path": "assets/lang.js"
+    },
+    {
+      "id": "reader-data",
+      "url": "https://hadith.to/data.js?k=e4a84d54ef",
+      "sha256": "e4a84d54ef985680e3096d3cf0d43e0ef98305adace23da8fbc72cf2cf93ca26",
+      "bytes": 3761,
+      "path": null
+    },
+    {
+      "id": "search-metadata",
+      "url": "https://hadith.to/s/meta.json",
+      "sha256": "833ccd335629fba5217c97a60c6f5aded02127e1f603cf868c440402236890b0",
+      "bytes": 453,
+      "path": null
+    },
+    {
+      "id": "offline-catalog",
+      "url": "https://media.hadith.to/offline/v1/catalog.json",
+      "sha256": "8923679fff808c710f697bfd5b6d86e8c45ecb00449b53e46fd0ce65a3f4f694",
+      "bytes": 20742,
+      "path": null
+    }
+  ]
+}
