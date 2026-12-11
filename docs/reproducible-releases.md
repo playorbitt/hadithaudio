@@ -51,3 +51,9 @@ A clean checkout proves Git availability. Matching input and output hashes prove
 - The public baseline verified the current browser assets, normalized homepage shell and sampled external dependencies. The loopback rehearsal restored the exact previous reader digest while keeping the shell, CSS and search metadata unchanged.
 - GitHub Actions verifies the checked-in browser assets and release-lock schemas and runs local fixture tests. It does not download the full asset trees, publish artifacts or deploy.
 - The [runtime inventory lock](../releases/web-baseline/runtime-inventory-digests.json) pins private, read-back-verified listings of object keys, sizes, ETags and modification times. It covers 69 selected runtime prefixes, including 136,068 audio objects and 64,679 timing objects, not every account object. Verify exact catalog-to-narration mapping before release; this metadata snapshot cannot restore an overwritten MP3. The complete Cloudflare rollback rehearsal is a separate gate. Three public media range probes, one per Arabic, English and Urdu, returned the correct byte range; this is not a playback or corpus-wide coverage test.
+
+## Isolated Cloudflare rehearsal
+
+The representative release passed a real Cloudflare previous-version → candidate → rollback test. The authorization gate denied anonymous access; each phase served the expected reader hash and unchanged homepage, reader deep-link shell, CSS, language data, search metadata and one English audio index. The disposable Worker was removed. The [rehearsal receipt](../releases/web-baseline/cloudflare-rehearsal-receipt.json) records the scope.
+
+The complete static upload did not pass: it timed out without a verified deployment. The smaller rehearsal verifies release and rollback mechanics, not every packaged asset, D1 compatibility, runtime audio playback, or production route switching. Keep the PR in draft and the production deployment path unchanged until those gates pass.

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "release": "2026-12-11",
+  "scope": "isolated Cloudflare rehearsal of representative public reader assets only",
+  "beforeCandidateRollback": "passed",
+  "checked": [
+    "authorization gate",
+    "homepage shell",
+    "Bukhari 1 reader deep-link shell",
+    "reader JavaScript hash",
+    "stylesheet hash",
+    "language JavaScript hash",
+    "reader data hash",
+    "search metadata hash",
+    "sample English audio index hash"
+  ],
+  "disposableWorkerRemoved": true,
+  "productionChanged": false,
+  "fullAssetRehearsal": "not passed; initial 11,363-entry staging upload timed out",
+  "runtimeDatabaseAudioPlayback": "not exercised by this rollback rehearsal"
+}
