@@ -40,6 +40,25 @@ class IntegrityTest(unittest.TestCase):
                 a.check_output(d/"restored", want)
             self.assertNotEqual(want, want_b)
 
+    def test_apex_keeps_public_prefixes_only(self):
+        with TemporaryDirectory() as t:
+            d = Path(t)
+            snap = d / "site"
+            (snap/"s").mkdir(parents=True)
+            (snap/"notes").mkdir()
+            (snap/"review").mkdir()
+            inputs = {"index.html":b"home", "app.css":b"css", "data.js":b"data",
+                      "s/meta.json":b"{}", "notes/private.json":b"not included",
+                      "review/internal.json":b"not included", "worker.mjs":b"not included",
+                      "_headers":b"headers"}
+            for name, b in inputs.items():
+                (snap/name).write_bytes(b)
+            lock = d/"apex.json"
+            files = a.capture(snap, lock, a.APEX_SCOPE)
+            self.assertEqual({x["path"] for x in files}, {"index.html","app.css","data.js","s/meta.json","_headers"})
+            one = a.build(snap, lock, d/"out")
+            self.assertEqual(one, a.build(snap, lock, d/"out2"))
+
     def test_reject_unsafe_paths(self):
         for p in ("../file", "x/../../y", "/absolute", "x//y", "x\\y", ".git/config", "NUL.txt", "x/normal.", "x/credentials.json"):
             with self.subTest(p=p), self.assertRaises(ValueError):

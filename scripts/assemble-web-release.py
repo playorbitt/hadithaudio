@@ -1,5 +1,6 @@
 """Pin exact external inputs and assemble a local static release. Never deploys."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -39,6 +40,17 @@ def guard_path(path):
             raise ValueError("Possible private asset; inspect before capturing")
     return pp
 
+def rows_with_hash(records):
+    def row(record):
+        dest, src, p = record
+        size = p.stat().st_size
+        digest = sha(p)
+        if p.stat().st_size != size:
+            raise ValueError(f"File changed while hashing: {dest}")
+        return dict(path=dest, source=src, bytes=size, sha256=digest)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        return sorted(pool.map(row, records), key=lambda x: x["path"])
+
 def entries(snapshot):
     found = []
     folded = set()
@@ -62,11 +74,11 @@ def entries(snapshot):
             if dest.casefold() in folded:
                 raise ValueError(f"Case-insensitive path collision: {dest}")
             folded.add(dest.casefold())
-            found.append(dict(path=dest, source=f"{lane}/{rel}", bytes=p.stat().st_size, sha256=sha(p)))
+            found.append((dest, f"{lane}/{rel}", p))
             seen += 1
         if not seen:
             raise ValueError(f"Empty {lane} input directory")
-    return sorted(found, key=lambda x: x["path"])
+    return rows_with_hash(found)
 
 def apex_entries(snapshot):
     if not snapshot.is_dir() or snapshot.is_symlink():
@@ -94,10 +106,10 @@ def apex_entries(snapshot):
             if rel.casefold() in folded:
                 raise ValueError(f"Case-insensitive path collision: {rel}")
             folded.add(rel.casefold())
-            result.append(dict(path=rel, source=rel, bytes=p.stat().st_size, sha256=sha(p)))
+            result.append((rel, rel, p))
     if not {"index.html","app.css","data.js","s/meta.json"}.issubset(folded):
         raise ValueError("Apex inputs are missing required files")
-    return sorted(result,key=lambda x:x["path"])
+    return rows_with_hash(result)
 
 def locked_entries(snapshot, scope):
     if scope == APEX_SCOPE:
@@ -154,12 +166,14 @@ def check_inputs(snapshot, lock):
 def check_output(out, want):
     expected = {r["path"]: (r["bytes"], r["sha256"]) for r in want}
     expected[".assetsignore"] = (len(ASSETSIGNORE), hashlib.sha256(ASSETSIGNORE).hexdigest())
-    actual = {}
+    paths = []
     for p in out.rglob("*"):
         if p.is_symlink():
             raise ValueError("Linked output is not allowed")
         if p.is_file():
-            actual[p.relative_to(out).as_posix()] = (p.stat().st_size, sha(p))
+            rel = p.relative_to(out).as_posix()
+            paths.append((rel,rel,p))
+    actual = {r["path"]: (r["bytes"],r["sha256"]) for r in rows_with_hash(paths)}
     if actual != expected:
         raise ValueError("Build output drift")
     fingerprint = hashlib.sha256(stringify(expected)).hexdigest()
@@ -168,10 +182,13 @@ def check_output(out, want):
 def build(snapshot, lock, out):
     want = check_inputs(snapshot, lock)
     out.mkdir(parents=False, exist_ok=False)
-    for r in want:
+    def copy_one(r):
         p = out / guard_path(r["path"])
         p.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(snapshot / guard_path(r["source"]), p)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for _ in pool.map(copy_one,want):
+            pass
     (out / ".assetsignore").write_bytes(ASSETSIGNORE)
     return check_output(out, want)
 
