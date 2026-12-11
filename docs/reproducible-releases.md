@@ -57,3 +57,15 @@ A clean checkout proves Git availability. Matching input and output hashes prove
 The representative release passed a real Cloudflare previous-version → candidate → rollback test. The authorization gate denied anonymous access; each phase served the expected reader hash and unchanged homepage, reader deep-link shell, CSS, language data, search metadata and one English audio index. The disposable Worker was removed. The [rehearsal receipt](../releases/web-baseline/cloudflare-rehearsal-receipt.json) records the scope.
 
 The complete static upload did not pass: it timed out without a verified deployment. The smaller rehearsal verifies release and rollback mechanics, not every packaged asset, D1 compatibility, runtime audio playback, or production route switching. Keep the PR in draft and the production deployment path unchanged until those gates pass.
+
+## Full local exact-path asset parity (no deployment)
+
+After assembling the SHA-256-pinned apex tree, run:
+
+    python scripts/rehearse-full-local-static.py --apex-output <verified-output> --apex-lock releases/web-baseline/hadithto-apex-static-inputs.lock.json --wrangler <path-to-pinned-wrangler-js>
+
+The verified apex run matched 11,360 public HTTP bodies (555,983,170 bytes); see the [local receipt](../releases/web-baseline/local-static-parity-receipt.json). This does not cover the separate API Worker. It validates every local file, starts Wrangler 4.170.0 in local mode on a random loopback port with no origin, tunnel, domain, or remote bindings, and reads each public exact path to compare its HTTP body SHA-256. The control files are verified on disk and must not be served by the runtime. The harness uses exact HTML path handling to check stored bytes; it is not a substitute for a canonical URL, browser, D1/API or remote rollback test.
+
+The remote timeout did not retain upload-phase output or a deployment/version ID. Its dry-run entry count is not a successful upload receipt. The locked full package is below the published Workers Free limits; this rules out static version file-count and per-file-size caps, but does not establish the cause or guarantee the account's remaining capacity.
+
+For the next approved remote rehearsal, verify that the exact bytes are approved for the isolated environment, verify the account's available capacity, and keep only disposable stage credentials and bindings. Use a longer deadline with Wrangler stdout/stderr streamed to a private log (redact credentials). Record the start, manifest submission, each upload phase and verified candidate version separately. If CLI timeout or network failure occurs, inspect the isolated service's version list and logs before retrying; don't infer success or re-run against production. Verify auth denies unauthenticated requests including static assets, then test canonical routes and A → B → A using the same isolated asset sets. The local harness never calls remote deployment actions.
