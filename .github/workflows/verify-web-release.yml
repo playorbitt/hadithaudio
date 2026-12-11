@@ -18,6 +18,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/verify-web-baseline.mjs
+      - run: node scripts/build-al-adab-reader-link.mjs
       - run: python scripts/test-web-release.py
       - run: |
           for lock in releases/web-baseline/*.lock.json; do
