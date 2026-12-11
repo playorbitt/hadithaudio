@@ -12,9 +12,9 @@ import tempfile
 
 COMPONENTS=("web","api","content","audio","windows")
 RULES={
-    "web":("public/*","port/*","releases/web-baseline/assets/*","releases/web-baseline/manifest.json","releases/web-baseline/al-adab*", "releases/web-baseline/hadithto-apex-*","scripts/verify-web-baseline.mjs","scripts/build-al-adab-reader-link.mjs","scripts/build-home-first-content.mjs","scripts/test-home-first-content.mjs","scripts/*header*","scripts/build-single-home-wordmark.mjs","scripts/rehearse-*static*","scripts/rehearse-web-rollback.py"),
+    "web":("public/*","port/*","releases/web-baseline/assets/*","releases/web-baseline/manifest.json","releases/web-baseline/al-adab*", "releases/web-baseline/hadithto-apex-*","scripts/verify-web-baseline.mjs","scripts/build-al-adab-reader-link.mjs","scripts/build-home-first-content.mjs","scripts/test-home-first-content.mjs","scripts/*header*","scripts/build-single-home-wordmark.mjs","scripts/test-reader-header.mjs","scripts/rehearse-*static*","scripts/rehearse-web-rollback.py"),
     "api":("worker/*","migrations/*","wrangler.jsonc","scripts/sync-site.sh","releases/web-baseline/hadithaudio-static-*","scripts/verify-api-release.*","scripts/verify-api-migrations.py"),
-    "content":("releases/content/*","scripts/verify-content-release.mjs","scripts/test-reader-search.py","scripts/lib/release-files.mjs","public/arabic-book-gloss/*","public/shamail/*.json","port/beta/book-notes/*","public/search-data/*","public/translation/*","public/ed/*","scripts/add-hadithto-search.py","scripts/build-search.py","scripts/*gloss*","scripts/*translation*","scripts/check-corpus-encoding.py"),
+    "content":("releases/content/*","scripts/verify-content-release.mjs","scripts/test-reader-search.py","scripts/test-content-search-builder.py","scripts/lib/release-files.mjs","public/arabic-book-gloss/*","public/shamail/*.json","port/beta/book-notes/*","public/search-data/*","public/translation/*","public/ed/*","scripts/add-hadithto-search.py","scripts/build-search.py","scripts/*gloss*","scripts/*translation*","scripts/check-corpus-encoding.py"),
     "audio":("releases/audio/*","scripts/verify-audio-release.mjs","scripts/lib/release-files.mjs","generate-recitation.mjs","scripts/*audio*","scripts/*clip*","scripts/*boundar*","worker/urdu.js","public/bukhari-urdu.js","public/recitation/*","public/audio-index/*","public/timings/*"),
     "windows":("desktop/*","releases/windows/*","scripts/*windows*"),
 }
@@ -68,8 +68,10 @@ def entrypoints(root, component):
                [sys.executable,"scripts/test-web-release.py"]]
         tasks.extend([sys.executable,"scripts/assemble-web-release.py","verify-lock","--lock",p]
                      for p in glob_require(root,"releases/web-baseline/hadithto-apex-*.lock.json"))
-        for optional in ("scripts/test-home-first-content.mjs", "scripts/test-reader-header.mjs"):
-            if (root / optional).is_file(): tasks.append(["node",optional])
+        if any((root/p).is_file() for p in ("scripts/build-home-first-content.mjs","scripts/test-home-first-content.mjs")):
+            tasks.append(["node","scripts/test-home-first-content.mjs"])
+        if any((root/p).is_file() for p in ("scripts/build-single-home-wordmark.mjs","scripts/test-reader-header.mjs")):
+            tasks.append(["node","scripts/test-reader-header.mjs"])
         return tasks
     if component=="api":
         tasks=[["node","--test","scripts/verify-api-release.mjs"],[sys.executable,"scripts/verify-api-migrations.py"],
