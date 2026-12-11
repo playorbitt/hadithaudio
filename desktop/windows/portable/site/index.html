@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hadith — Read, Search &amp; Listen | hadith.to</title>
+<script>
+(function(){var P=window.PRE={};function get(u){P[u]=fetch(u).then(function(r){if(!r.ok)throw Error(r.status+" "+u);return r.json()});P[u].catch(function(){})}
+get("/d/collections.json");var m=location.hash.match(/^#\/(?:read|c|at)\/([a-z][a-z0-9-]*)(?:\/(\d+))?/);
+if(m){get("/d/"+m[1]+"/index.json");if(m[2]&&location.hash.indexOf("#/read/")===0)get("/d/"+m[1]+"/b"+m[2]+".json")}})();
+</script>
+<link rel="icon" href="/hadith-three-ornaments.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/scheherazade-new.woff2" as="font" type="font/woff2" crossorigin>
+
+
+
+<noscript></noscript>
+<link rel="stylesheet" href="/app.css?k=2c61dbb6e6">
+<link rel="stylesheet" href="/desktop-layout.css?v=55">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav id="side" aria-label="Main"></nav>
+<div id="shell">
+  <header id="top"></header>
+  <div id="toolbar"></div>
+  <main id="main" tabindex="-1"></main>
+  <footer id="foot"></footer>
+</div>
+<aside id="panel" aria-label="Companion" hidden></aside>
+<nav id="tabs" aria-label="Main"></nav>
+<section id="card" aria-label="Selected hadith" hidden></section>
+<section id="player" aria-label="Audio player" hidden></section>
+<div id="drop" hidden></div>
+<div id="menu" hidden></div>
+<dialog id="picker" aria-label="Choose a book and hadith"></dialog>
+<dialog id="modal" aria-labelledby="modalT"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>(function(){var h=location.hash,q=new URLSearchParams(location.search),c=q.get("c"),n=q.get("n"),to=null,m;
+if(c&&n&&/^[a-z0-9-]+$/i.test(c)&&/^\d+[a-z]?$/i.test(n))to="#/at/"+c.toLowerCase()+"/"+n.toLowerCase();
+else if(m=h.match(/^#(bukhari|muslim|abudawud|tirmidhi|nasai|ibnmajah|malik|darimi|musnad-ahmad|ibn-khuzaymah|shamail|al-ilmam|bulugh-al-maram|al-lulu-wal-marjan|al-muntaqa-ibn-al-jarud|al-adab-al-mufrad|mishkat|riyad|umdat-al-ahkam|nawawi40|qudsi40|shahwaliullah40):(\d+[a-z]?)$/i))to="#/at/"+m[1].toLowerCase()+"/"+m[2].toLowerCase();
+else if(m=h.match(/^#(search|saved|recent)$/i))to=m[1].toLowerCase()==="search"?"#/search":"#/";
+else if(m=h.match(/^#(bukhari|muslim|abudawud|tirmidhi|nasai|ibnmajah|malik|darimi|musnad-ahmad|ibn-khuzaymah|shamail|al-ilmam|bulugh-al-maram|al-lulu-wal-marjan|al-muntaqa-ibn-al-jarud|al-adab-al-mufrad|mishkat|riyad|umdat-al-ahkam|nawawi40|qudsi40|shahwaliullah40)$/i))to="#/c/"+m[1].toLowerCase();
+if(to)history.replaceState(null,"","/"+to);})();</script>
+<script src="/data.js?k=e4a84d54ef"></script>
+<script src="/lang.js?k=877c505726"></script>
+<script src="/app-reader-continuous-d17c380f7a35.js?v=55"></script>
+<script src="/desktop-downloads.js?v=55"></script><script src="/desktop-sync.js"></script><script defer src="/desktop-updater.js"></script>
+</body>
+</html>

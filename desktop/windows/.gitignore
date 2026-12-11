@@ -1,0 +1,14 @@
+/target/
+/dist/
+/portable/Hadith.to Desktop.exe
+/library/
+/downloads/
+/.hadith-update/
+*.exe
+*.zip
+*.pem
+*.pfx
+.env
+.env.*
+*.log
+__pycache__/

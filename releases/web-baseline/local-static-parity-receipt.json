@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "scope": "apex static asset bytes over local Wrangler loopback",
+  "wrangler": "4.170.0",
+  "compatibilityDate": "2026-12-06",
+  "lockedInputsVerified": 11362,
+  "publicAssetBodiesVerified": 11360,
+  "publicBytesVerified": 555983170,
+  "controlsNotServed": [
+    "_headers",
+    "_redirects",
+    ".assetsignore"
+  ],
+  "missingPath404": true,
+  "tamperedFixtureRejected": true,
+  "remoteUploadAttempted": false,
+  "productionChanged": false,
+  "apiDatabaseOfflineAndRuntimeAudioCovered": false
+}
