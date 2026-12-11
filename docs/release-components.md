@@ -31,3 +31,7 @@ Keep `pull_request`, not `pull_request_target`, and hosted runners with read-onl
 - **Windows:** Change `desktop/windows/src/downloads.rs`. From a Windows checkout run `python scripts/release-checks.py check --component windows --report windows-check.json`. This does not touch the website, update feed or signed installer.
 
 The report path can be any writable local path. A passing fixture check is not proof a release was staged in Cloudflare. The optional exact byte check in [PR #29](https://github.com/playorbitt/hadithaudio/pull/29) uses restored, approved private input archives on loopback. Full remote staging still needs an approved isolated Cloudflare endpoint and bindings, real parity and smoke tests, and a verified remote rollback before any production change.
+
+## Failed check receipts
+
+If a selected component cannot run or a verifier returns nonzero, its job fails and uploads the same small JSON receipt, including the expected and actual SHA (where known), completed verification commands, and the failed verifier and exit code when available. The report does not store child stdout/stderr or environment values. A missing receipt also fails the selected job. The aggregate accepts a skipped check only if the planner explicitly selected no components. The release runner passes only an explicit OS and tool environment allowlist into verifiers; that improves test isolation but is not a security boundary for arbitrary code. Keep these jobs on disposable read-only hosted runners without production secrets.
