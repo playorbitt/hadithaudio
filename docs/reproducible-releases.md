@@ -47,7 +47,7 @@ A clean checkout proves Git availability. Matching input and output hashes prove
 ## Initial evidence, 11 December 2026
 
 - The Hadith API Worker's captured static R2 inputs contain 3,927 files totaling 509,591,389 bytes. Two clean output directories each contained 3,928 entries including the generated asset exclusion file and shared tree SHA-256 50fe1c544a9dc217d41b885dcbd2829bb22b0959a71dfc0646726aed957ad742.
-- The allowlisted local apex snapshot contains 11,362 inputs totaling 555,984,687 bytes. The initial local output verified 11,363 entries and tree SHA-256 7971422ba0621fef4c353800484ebbb55faf45f098f2f3f038ae11ac5d183535. Do not confuse this source snapshot with the complete effective production release.
+- The allowlisted local apex snapshot contains 11,362 inputs totaling 555,984,687 bytes. Both clean local builds verified 11,363 entries and the same tree SHA-256 7971422ba0621fef4c353800484ebbb55faf45f098f2f3f038ae11ac5d183535. Do not confuse this source snapshot with the complete effective production release.
 - The public baseline verified the current browser assets, normalized homepage shell and sampled external dependencies. The loopback rehearsal restored the exact previous reader digest while keeping the shell, CSS and search metadata unchanged.
 - GitHub Actions verifies the checked-in browser assets and release-lock schemas and runs local fixture tests. It does not download the full asset trees, publish artifacts or deploy.
 - Still open: keep the locked source trees in durable private release storage; pin the full runtime media/catalog inventory; and rehearse the complete set on a real isolated Cloudflare deployment before enforcing a required Git-only production gate.

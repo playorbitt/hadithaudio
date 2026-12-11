@@ -18,4 +18,4 @@ This branch captures public browser assets observed live on 11 December 2026. It
 
 The historical sync script does not enforce these gates. No change here runs it, changes production routes, or modifies R2 or D1.
 
-See [Reproducible Hadith.to releases](../../docs/reproducible-releases.md) for the detailed build, scope and rollback evidence. The pinned homepage shell omits specifically identified, volatile edge markup when checking byte identity; it is not a preservation of the raw HTTP response.\n
+See [Reproducible Hadith.to releases](../../docs/reproducible-releases.md) for the detailed build, scope and rollback evidence. The pinned homepage shell omits specifically identified, volatile edge markup when checking byte identity; it is not a preservation of the raw HTTP response.
