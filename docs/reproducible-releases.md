@@ -12,7 +12,7 @@ There are separate deployables, and testing one does not certify the others.
 | Audio and offline packs | Immutable catalog version, checksums, supported tracks, edition crosswalk | Match correct Arabic, English and Urdu samples; seek shared files; install and open a pack offline |
 | Windows | Source commit, target architecture, installer and ZIP hashes, signed update metadata | Clean install, launch, offline search/play, update and rollback while preserving data |
 
-The observed apex reader and the repository's Hadith API Worker are different deployments. A successful build from the documented API Worker's R2 input prefixes does not rebuild the apex. The web baseline packages the observed browser files separately; the complete apex shell, Worker source, generated assets and runtime media inventory are still needed. Do not promote this baseline as a full-site release.
+The observed apex reader and the repository's Hadith API Worker are different deployments. A successful build from the documented API Worker's R2 input prefixes does not rebuild the apex. The apex Worker is an assets deployment; the Cloudflare script-content lookup returned no custom script for it. The live reader JavaScript also has a separate exact-path override. The apex lock captures the allowlisted public asset tree of the local release candidate, and the browser baseline captures that live override separately. Home references and sampled CSS, language, reader data and search metadata match the local candidate. This does not prove byte identity for every deployed asset or cover runtime media. Do not promote this baseline as a full-site release.
 
 ## Assemble the repository Worker's static input tree
 
@@ -25,6 +25,12 @@ Use an isolated local directory, not the repo's normal .site-build folder. Recov
 5. Run node scripts/verify-web-baseline.mjs --live separately to compare the observed apex browser assets and external metadata. The command reads public URLs only; a mismatch is evidence of drift, never permission to refresh the lock automatically.
 
 The legacy sync-site deploy command still exists. It can fetch mutable objects and is not a release gate. Do not use it to override a failed reproducibility check.
+
+## Rebuild the apex candidate and rehearse the reader rollback
+
+- Use the apex input lock with the same verify-inputs and build commands. It covers the static shell and public allowlisted content. It excludes internal review and notes directories, deployment configuration, credentials and media. A new apex capture requires the explicit hadithto-apex-public-static scope.
+- Run scripts/rehearse-web-rollback.py with --apex-output pointing at a verified local build and --apex-lock pointing at the apex lock. A loopback server serves the original reader file, switches to the Git-pinned live override, and switches back to the original. The check verifies exact hashes and ensures home HTML, CSS and search metadata remain unchanged throughout.
+- This is an isolated static rollback rehearsal, not a test of Cloudflare deployment rollback, live database behavior, complete content/media matching, or a real-browser smoke test of every path.
 
 ## Production promotion and rollback
 

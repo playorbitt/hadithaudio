@@ -10,6 +10,13 @@ import sys
 ASSETSIGNORE = b"*.mp3\n*.m4a\n*.ogg\n"
 MEDIA = {".mp3", ".m4a", ".ogg"}
 ROOTS = ("site", "darimi")
+API_SCOPE = "hadithaudio-static-r2-inputs"
+APEX_SCOPE = "hadithto-apex-public-static"
+APEX_DIRECTORIES = set("abudawud al-adab-al-mufrad al-ilmam al-lulu-wal-marjan al-muntaqa-ibn-al-jarud arabic-book-gloss arabic-text audio-index bukhari bulugh-al-maram d darimi ed fonts ibn-khuzaymah ibnmajah malik mishkat muslim musnad-ahmad nasai nawawi40 qudsi40 riyad s shahwaliullah40 shamail tirmidhi umdat-al-ahkam verse word-gloss-v1".split())
+APEX_SUFFIXES = set(".js .css .html .json .xml .svg .png .ico .webmanifest .woff2 .woff .ttf .txt .gz .webp .jpg .jpeg".split())
+APEX_SPECIAL = {"_headers","_redirects"}
+APEX_OMIT = {"worker.mjs","wrangler.jsonc","wrangler.static.jsonc","clips.json"}
+
 SAFE_SEGMENT = re.compile(r"^[a-zA-Z0-9 _.,+()'@=-]+$")
 
 def sha(path):
@@ -61,21 +68,83 @@ def entries(snapshot):
             raise ValueError(f"Empty {lane} input directory")
     return sorted(found, key=lambda x: x["path"])
 
+def apex_entries(snapshot):
+    if not snapshot.is_dir() or snapshot.is_symlink():
+        raise ValueError("Missing or linked apex input directory")
+    result = []
+    folded = set()
+    for top in sorted(snapshot.iterdir()):
+        if top.is_symlink():
+            raise ValueError("Linked apex inputs are not allowed")
+        if top.is_dir():
+            if top.name not in APEX_DIRECTORIES:
+                continue
+            sequence = sorted(top.rglob("*"))
+        else:
+            sequence = [top]
+        for p in sequence:
+            if p.is_symlink():
+                raise ValueError("Linked apex inputs are not allowed")
+            if not p.is_file() or p.name.startswith(".") or p.name in APEX_OMIT:
+                continue
+            if p.suffix.lower() not in APEX_SUFFIXES and p.name not in APEX_SPECIAL:
+                continue
+            rel = p.relative_to(snapshot).as_posix()
+            guard_path(rel)
+            if rel.casefold() in folded:
+                raise ValueError(f"Case-insensitive path collision: {rel}")
+            folded.add(rel.casefold())
+            result.append(dict(path=rel, source=rel, bytes=p.stat().st_size, sha256=sha(p)))
+    if not {"index.html","app.css","data.js","s/meta.json"}.issubset(folded):
+        raise ValueError("Apex inputs are missing required files")
+    return sorted(result,key=lambda x:x["path"])
+
+def locked_entries(snapshot, scope):
+    if scope == APEX_SCOPE:
+        return apex_entries(snapshot)
+    if scope == API_SCOPE:
+        return entries(snapshot)
+    raise ValueError("Unknown release scope")
+
 def stringify(content):
     return (json.dumps(content, ensure_ascii=True, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
-def capture(snapshot, lock):
-    data = dict(schema=1, scope="hadithaudio-static-r2-inputs", files=entries(snapshot))
+def capture(snapshot, lock, scope=API_SCOPE):
+    data = dict(schema=1, scope=scope, files=locked_entries(snapshot, scope))
     with lock.open("xb") as f:
         f.write(stringify(data))
     return data["files"]
 
-def check_inputs(snapshot, lock):
+def read_lock(lock):
     data = json.loads(lock.read_bytes())
-    if data.get("schema") != 1 or data.get("scope") != "hadithaudio-static-r2-inputs":
+    if data.get("schema") != 1 or data.get("scope") not in (API_SCOPE, APEX_SCOPE):
         raise ValueError("Unknown release lock")
+    rows = data.get("files")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Empty release lock")
+    keys = set()
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {"path", "source", "bytes", "sha256"}:
+            raise ValueError("Invalid lock entry")
+        for k in ("path", "source"):
+            if not isinstance(row[k], str):
+                raise ValueError("Malformed locked file path")
+            guard_path(row[k])
+        dest, src = row["path"], row["source"]
+        valid_map = src == dest if data["scope"] == APEX_SCOPE else src == "site/" + dest or (dest.startswith("darimi/") and src == dest)
+        if not valid_map or dest.casefold() in keys:
+            raise ValueError("Invalid or duplicate destination in release lock")
+        keys.add(dest.casefold())
+        if type(row["bytes"]) is not int or row["bytes"] < 0 or not isinstance(row["sha256"], str) or not re.fullmatch("[0-9a-f]{64}", row["sha256"]):
+            raise ValueError("Invalid size or digest in release lock")
+    if rows != sorted(rows,key=lambda x:x["path"]):
+        raise ValueError("Release lock is not sorted")
+    return data
+
+def check_inputs(snapshot, lock):
+    data = read_lock(lock)
     want = data["files"]
-    got = entries(snapshot)
+    got = locked_entries(snapshot, data["scope"])
     if got != want:
         a, b = ({r["path"]: r for r in group} for group in (want, got))
         changed = sorted(p for p in a.keys() & b.keys() if a[p] != b[p])
@@ -108,28 +177,29 @@ def build(snapshot, lock, out):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("capture", "verify-inputs", "build", "verify-output"))
+    p.add_argument("action", choices=("capture", "verify-lock", "verify-inputs", "build", "verify-output"))
     p.add_argument("--snapshot", type=Path)
+    p.add_argument("--scope", choices=(API_SCOPE, APEX_SCOPE), default=API_SCOPE, help="Scope when capturing a new lock")
     p.add_argument("--lock", required=True, type=Path)
     p.add_argument("--output", type=Path)
     args=p.parse_args()
-    if args.action != "verify-output" and args.snapshot is None:
+    if args.action not in ("verify-output", "verify-lock") and args.snapshot is None:
         p.error("--snapshot is required")
     if args.action in ("build", "verify-output") and args.output is None:
         p.error("--output is required")
     try:
         if args.action == "capture":
-            rows = capture(args.snapshot, args.lock)
+            rows = capture(args.snapshot, args.lock, args.scope)
             print(f"Locked {len(rows)} source objects, {sum(x['bytes'] for x in rows)} bytes")
+        elif args.action == "verify-lock":
+            print(f"Verified lock schema for {len(read_lock(args.lock)['files'])} objects")
         elif args.action == "verify-inputs":
             print(f"Verified {len(check_inputs(args.snapshot, args.lock))} source objects")
         elif args.action == "build":
             count, digest = build(args.snapshot, args.lock, args.output)
             print(f"Verified {count} output assets, tree SHA256 {digest}")
         else:
-            data = json.loads(args.lock.read_bytes())
-            if data.get("schema") != 1 or data.get("scope") != "hadithaudio-static-r2-inputs":
-                raise ValueError("Unknown release lock")
+            data = read_lock(args.lock)
             count, digest = check_output(args.output, data["files"])
             print(f"Verified {count} output assets, tree SHA256 {digest}")
     except (OSError, ValueError) as e:
