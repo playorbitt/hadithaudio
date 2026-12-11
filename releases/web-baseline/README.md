@@ -4,8 +4,8 @@ This branch captures public browser assets observed live on 11 December 2026. It
 
 ## Verify
 
-- `node scripts/verify-web-baseline.mjs` verifies the three checked-in browser assets byte-for-byte and checks that the JavaScript parses.
-- `node scripts/verify-web-baseline.mjs --live` also fetches the six public URLs in the manifest. It fails on drift; it never deploys.
+- `node scripts/verify-web-baseline.mjs` verifies the four checked-in browser assets byte-for-byte and checks that the JavaScript parses.
+- `node scripts/verify-web-baseline.mjs --live` also fetches the seven public URLs in the manifest. It fails on drift; it never deploys.
 - The baseline stores browser code, CSS and interface labels. It records hashes for the larger reader data, search metadata and offline catalog without copying their contents into Git. Media, secrets, logs, user data and remote database contents are not included.
 
 ## Before calling a release reproducible
@@ -17,3 +17,5 @@ This branch captures public browser assets observed live on 11 December 2026. It
 5. Promote only after tests pass and confirm the new public asset hashes. For rollback, restore the previous compatible set using the deployment system and rerun the checks; do not overwrite media or drop databases.
 
 The historical sync script does not enforce these gates. No change here runs it, changes production routes, or modifies R2 or D1.
+
+See [Reproducible Hadith.to releases](../../docs/reproducible-releases.md) for the detailed build, scope and rollback evidence. The pinned homepage shell omits specifically identified, volatile edge markup when checking byte identity; it is not a preservation of the raw HTTP response.\n

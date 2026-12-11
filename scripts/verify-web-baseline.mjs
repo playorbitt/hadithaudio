@@ -29,7 +29,7 @@ try {
     const u = new URL(it.url);
     if (!allowed.has(u.origin) || u.username || u.password || u.hash) throw new Error('Unapproved asset origin or URL');
     if (it.path !== null) {
-      if (!/^assets\/[a-z0-9.-]+\.(js|css)$/.test(it.path) || paths.has(it.path)) throw new Error('Invalid asset path');
+      if (!/^assets\/[a-z0-9.-]+\.(js|css|html)$/.test(it.path) || paths.has(it.path)) throw new Error('Invalid asset path');
       paths.add(it.path);
       const p = join(root, it.path);
       verify(it, await readFile(p), 'Git');
@@ -41,7 +41,18 @@ try {
       const out = join(tmp, it.id);
       const r = spawnSync(curl, ['--fail','--silent','--show-error','--max-time','45','--proto','=https','--output',out,u.href], {encoding:'utf8'});
       if (r.status !== 0) throw new Error('Public fetch failed for ' + it.id + ': ' + (r.stderr || '').trim());
-      verify(it, await readFile(out), 'Live');
+      let live = await readFile(out);
+      if (it.normalize === 'cf-volatile-edge-markup' && it.id === 'web-shell') {
+        const html = live.toString('utf8');
+        const edge = /<script>window\.__CF\$cv\$?params=.*?<\/script>/gs;
+        const tags = [...html.matchAll(edge)];
+        if (tags.length > 1 || tags.some(m => !m[0].includes('/cdn-cgi/challenge-platform/') || m[0].length >= 5000)) throw new Error('Unexpected edge markup');
+        const injected = /<a href="https:\/\/hadith\.to\/cdn-cgi\/content\?id=[A-Za-z0-9._-]+" aria-hidden="true" rel="nofollow noopener" style="display: none !important; visibility: hidden !important"><\/a>/g;
+        const normalized = html.replace(edge,'').replace(injected,'');
+        if (normalized.includes('__CF$cv') || normalized.includes('/cdn-cgi')) throw new Error('Unexpected edge markup');
+        live = Buffer.from(normalized);
+      } else if (it.normalize != null) throw new Error('Unsupported normalization');
+      verify(it, live, 'Live');
     }
   }
   const actual = (await readdir(join(root, 'assets'))).map(x => 'assets/' + x);

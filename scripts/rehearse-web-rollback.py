@@ -21,14 +21,19 @@ def main():
     manifest = json.loads((args.browser_baseline / "manifest.json").read_bytes())
     current = next(x for x in manifest["files"] if x["id"] == "reader")
     name = Path(current["path"]).name
-    old = (public / name).read_bytes()
     new = (args.browser_baseline / "assets" / name).read_bytes()
+    header_rule = rb':root:has(.front):not(.seekout) #top .brand{position:static;left:auto;transform:none;flex:none}\n'
+    if new.count(header_rule) != 1:
+        raise ValueError("Expected the exact single header rule")
+    old = new.replace(header_rule,b"",1)
     checks = {"/": "index.html", "/s/meta.json": "s/meta.json", "/app.css": "app.css"}
     stable = {url: (public / rel).read_bytes() for url,rel in checks.items()}
     digest = lambda b: sha256(b).hexdigest()
     if any(digest(stable[url]) != entries[rel]["sha256"] for url,rel in checks.items()):
         raise ValueError("Apex output has changed")
-    if name.encode() not in stable["/"] or digest(old) != entries[name]["sha256"] or digest(new) != current["sha256"] or old == new:
+    shell = next(x for x in manifest["files"] if x["id"] == "web-shell")
+    stable["/"] = (args.browser_baseline / "assets/index.html").read_bytes()
+    if digest(stable["/"]) != shell["sha256"] or name.encode() not in stable["/"] or digest(old) != current["prior_sha256"] or digest(new) != current["sha256"]:
         raise ValueError("Reader scope or bytes do not match the locked releases")
     selection = {"bytes": old}
 

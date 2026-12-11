@@ -10,7 +10,8 @@
       "url": "https://hadith.to/app-reader-continuous-d17c380f7a35.js",
       "sha256": "586687e2bfe474adbe827b23fccc439b16f41344c49bdc4bc275c9c34bfee341",
       "bytes": 212120,
-      "path": "assets/app-reader-continuous-d17c380f7a35.js"
+      "path": "assets/app-reader-continuous-d17c380f7a35.js",
+      "prior_sha256": "ad2a4e8d070121bf34b0da03072005e671a78d86525dd66e530e1222e0ce0100"
     },
     {
       "id": "style",
@@ -46,6 +47,14 @@
       "sha256": "8923679fff808c710f697bfd5b6d86e8c45ecb00449b53e46fd0ce65a3f4f694",
       "bytes": 20742,
       "path": null
+    },
+    {
+      "id": "web-shell",
+      "url": "https://hadith.to/",
+      "sha256": "623d105986389c49029dc58307903b3c1b0eb9c311d39fe72ac961177881d3c8",
+      "bytes": 3423,
+      "path": "assets/index.html",
+      "normalize": "cf-volatile-edge-markup"
     }
   ]
 }

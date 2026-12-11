@@ -12,7 +12,7 @@ There are separate deployables, and testing one does not certify the others.
 | Audio and offline packs | Immutable catalog version, checksums, supported tracks, edition crosswalk | Match correct Arabic, English and Urdu samples; seek shared files; install and open a pack offline |
 | Windows | Source commit, target architecture, installer and ZIP hashes, signed update metadata | Clean install, launch, offline search/play, update and rollback while preserving data |
 
-The observed apex reader and the repository's Hadith API Worker are different deployments. A successful build from the documented API Worker's R2 input prefixes does not rebuild the apex. The apex Worker is an assets deployment; the Cloudflare script-content lookup returned no custom script for it. The live reader JavaScript also has a separate exact-path override. The apex lock captures the allowlisted public asset tree of the local release candidate, and the browser baseline captures that live override separately. Home references and sampled CSS, language, reader data and search metadata match the local candidate. This does not prove byte identity for every deployed asset or cover runtime media. Do not promote this baseline as a full-site release.
+The observed apex reader and the repository's Hadith API Worker are different deployments. A successful build from the documented API Worker's R2 input prefixes does not rebuild the apex. The apex Worker is an assets deployment; the Cloudflare script-content lookup returned no custom script for it. The live reader JavaScript also has a separate exact-path override. The apex lock captures the allowlisted public asset tree of the local release candidate, and the browser baseline captures that live override separately. The saved apex candidate has a different homepage script reference than the live site. The browser baseline pins the effective live shell with volatile Cloudflare-injected markup removed. Sampled CSS, interface language, reader data and search metadata matched the local candidate. This does not prove byte identity for every deployed asset or cover runtime media. Do not promote this baseline as a full-site release.
 
 ## Assemble the repository Worker's static input tree
 
@@ -29,7 +29,7 @@ The legacy sync-site deploy command still exists. It can fetch mutable objects a
 ## Rebuild the apex candidate and rehearse the reader rollback
 
 - Use the apex input lock with the same verify-inputs and build commands. It covers the static shell and public allowlisted content. It excludes internal review and notes directories, deployment configuration, credentials and media. A new apex capture requires the explicit hadithto-apex-public-static scope.
-- Run scripts/rehearse-web-rollback.py with --apex-output pointing at a verified local build and --apex-lock pointing at the apex lock. A loopback server serves the original reader file, switches to the Git-pinned live override, and switches back to the original. The check verifies exact hashes and ensures home HTML, CSS and search metadata remain unchanged throughout.
+- Run scripts/rehearse-web-rollback.py with --apex-output pointing at a verified local build and --apex-lock pointing at the apex lock. A loopback server serves the verified pre-header-change reader, switches to the Git-pinned live override, and rolls back to the pre-header-change version. It holds the separately pinned effective homepage shell constant. The check verifies exact hashes and ensures home HTML, CSS and search metadata remain unchanged throughout.
 - This is an isolated static rollback rehearsal, not a test of Cloudflare deployment rollback, live database behavior, complete content/media matching, or a real-browser smoke test of every path.
 
 ## Production promotion and rollback
@@ -43,3 +43,11 @@ The legacy sync-site deploy command still exists. It can fetch mutable objects a
 ## Evidence levels
 
 A clean checkout proves Git availability. Matching input and output hashes prove byte identity for a stated scope. A local build proves local assembly. A local rollback fixture proves that the verifier accepts the original bits and rejects mixed versions. A full claim requires a clean rebuild of each deployable, retained input artifacts, passing real staging smoke tests, and a staging rollback of the compatible set.
+
+## Initial evidence, 11 December 2026
+
+- The Hadith API Worker's captured static R2 inputs contain 3,927 files totaling 509,591,389 bytes. Two clean output directories each contained 3,928 entries including the generated asset exclusion file and shared tree SHA-256 50fe1c544a9dc217d41b885dcbd2829bb22b0959a71dfc0646726aed957ad742.
+- The allowlisted local apex snapshot contains 11,362 inputs totaling 555,984,687 bytes. The initial local output verified 11,363 entries and tree SHA-256 7971422ba0621fef4c353800484ebbb55faf45f098f2f3f038ae11ac5d183535. Do not confuse this source snapshot with the complete effective production release.
+- The public baseline verified the current browser assets, normalized homepage shell and sampled external dependencies. The loopback rehearsal restored the exact previous reader digest while keeping the shell, CSS and search metadata unchanged.
+- GitHub Actions verifies the checked-in browser assets and release-lock schemas and runs local fixture tests. It does not download the full asset trees, publish artifacts or deploy.
+- Still open: keep the locked source trees in durable private release storage; pin the full runtime media/catalog inventory; and rehearse the complete set on a real isolated Cloudflare deployment before enforcing a required Git-only production gate.
