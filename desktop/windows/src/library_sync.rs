@@ -658,6 +658,63 @@ fn unpack(book: &Book, gz: &Path, dest: &Path) -> Result<usize, String> {
 mod sync_tests {
     use super::*;
     #[test]
+    fn synthetic_pack_indexes_stable_ids_and_rejects_wrong_digest() {
+        use flate2::{write::GzEncoder, Compression};
+        let rows = concat!(
+            "{\"id\":\"fixture:1\",\"number\":\"1\",\"arabic\":\"synthetic one\",\"chapterId\":\"a\"}\n",
+            "{\"id\":\"fixture:2\",\"number\":\"2\",\"arabic\":\"synthetic two\",\"chapterId\":\"b\"}\n",
+        )
+        .as_bytes();
+        let mut zip = GzEncoder::new(Vec::new(), Compression::default());
+        zip.write_all(rows).unwrap();
+        let compressed = zip.finish().unwrap();
+        let sha256 = sha(&Hash::hash(&compressed));
+        let mut book = Book {
+            id: "fixture".into(),
+            slug: "fixture".into(),
+            title: "Synthetic test".into(),
+            arabic_title: "Synthetic fixture".into(),
+            path: format!("packs/fixture-{}.jsonl.gz", &sha256[..16]),
+            bytes: compressed.len() as u64,
+            sha256,
+            decoded_bytes: rows.len() as u64,
+            decoded_sha256: sha(&Hash::hash(rows)),
+            record_count: 2,
+            languages: vec!["ar".into()],
+        };
+        assert!(valid_book(&book));
+        let p = std::env::temp_dir().join(format!("hadith-synthetic-sync-{}", std::process::id()));
+        fs::create_dir(&p).unwrap();
+        let gz = p.join("fixture.jsonl.gz");
+        fs::write(&gz, compressed).unwrap();
+        let valid = p.join("valid");
+        fs::create_dir(&valid).unwrap();
+        assert_eq!(unpack(&book, &gz, &valid).unwrap(), 2);
+        let index: Value = read_json(&valid.join("index.json")).unwrap();
+        let chapter: Value = read_json(&valid.join("b2.json")).unwrap();
+        assert_eq!(index["books"][0]["ns"], "1");
+        assert_eq!(index["books"][1]["ns"], "2");
+        assert_eq!(chapter[0]["sourceId"], "fixture:2");
+
+        let rejected = p.join("rejected");
+        fs::create_dir(&rejected).unwrap();
+        book.decoded_sha256 = "0".repeat(64);
+        assert_eq!(
+            unpack(&book, &gz, &rejected).unwrap_err(),
+            "Decoded checksum or narration count did not match."
+        );
+        assert!(!rejected.join("index.json").exists());
+
+        for name in ["valid/index.json", "valid/b1.json", "valid/b2.json",
+                     "rejected/b1.json", "fixture.jsonl.gz"] {
+            fs::remove_file(p.join(name)).unwrap();
+        }
+        fs::remove_dir(valid).unwrap();
+        fs::remove_dir(rejected).unwrap();
+        fs::remove_dir(p).unwrap();
+    }
+
+    #[test]
     fn public_candidate_packs_match_windows_installer() {
         let Ok(folder) = std::env::var("HADITH_TEST_CANDIDATE") else {
             return;

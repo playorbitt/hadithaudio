@@ -16,7 +16,23 @@ py -3 tools/build-installer.py dist/Hadith.to-Desktop-v0.5.11-win-x64-sync.zip
 
 Read `VERSION` for the current release version. Both artifacts are written to `dist/`. Extract the portable ZIP into a fresh directory and run `Hadith.to Desktop.exe`. To run the local smoke check instead, run the executable with `--check` in that fresh directory and read `desktop-smoke.txt`. Install or test updates only in a disposable directory, not over your working copy.
 
-The GitHub Actions Windows build can be started manually. It makes unsigned ZIP and setup artifacts only. It does not deploy the website, sign an update, or modify any public release feed.
+## Verify Windows independently
+
+From the repository root, run the lightweight source/allowlist and archive fixture checks on any platform:
+
+```text
+python desktop/windows/tools/verify-desktop.py
+```
+
+On Windows x64, add `--build` for the full check:
+
+```powershell
+python desktop/windows/tools/verify-desktop.py --build
+```
+
+This runs the locked Rust tests, packages the release executable and offline reader, verifies the ZIP entries and checksums against the checkout, and executes `--check` from a fresh temporary extraction. It does not start the WebView UI or fetch library content. Cargo can fetch pinned dependencies on the first build. To compile an unsigned installer on a local machine with NSIS already installed, append `--makensis "C:\path\to\makensis.exe"`.
+
+[Windows desktop Actions](../../.github/workflows/windows-desktop.yml) runs only for Windows-source pull-request changes or when dispatched manually (the workflow must first exist on the repository's default branch). The optional `build_installer` input enables an unsigned setup EXE for manual runs; ordinary PR checks never upload artifacts. Manual runs attach unsigned artifacts for testing, not publication. Neither mode deploys the website, changes its content/audio, signs an update or modifies a public release feed. A signed release, actual WebView2 rendering, install/uninstall, and offline playback still need separate runtime/release checks.
 
 ## Data and updates
 
