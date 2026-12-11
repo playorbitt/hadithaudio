@@ -58,6 +58,7 @@ The representative release passed a real Cloudflare previous-version → candida
 
 The complete static upload did not pass: it timed out without a verified deployment. The smaller rehearsal verifies release and rollback mechanics, not every packaged asset, D1 compatibility, runtime audio playback, or production route switching. Keep the PR in draft and the production deployment path unchanged until those gates pass.
 
+
 ## Full local exact-path asset parity (no deployment)
 
 After assembling the SHA-256-pinned apex tree, run:
@@ -69,3 +70,10 @@ The verified apex run matched 11,360 public HTTP bodies (555,983,170 bytes); see
 The remote timeout did not retain upload-phase output or a deployment/version ID. Its dry-run entry count is not a successful upload receipt. The locked full package is below the published Workers Free limits; this rules out static version file-count and per-file-size caps, but does not establish the cause or guarantee the account's remaining capacity.
 
 For the next approved remote rehearsal, verify that the exact bytes are approved for the isolated environment, verify the account's available capacity, and keep only disposable stage credentials and bindings. Use a longer deadline with Wrangler stdout/stderr streamed to a private log (redact credentials). Record the start, manifest submission, each upload phase and verified candidate version separately. If CLI timeout or network failure occurs, inspect the isolated service's version list and logs before retrying; don't infer success or re-run against production. Verify auth denies unauthenticated requests including static assets, then test canonical routes and A → B → A using the same isolated asset sets. The local harness never calls remote deployment actions.
+
+## Homepage first-content preview
+
+`node scripts/build-home-first-content.mjs --output candidate-root.html` builds a root-only candidate from the checksum-pinned HTML shell. Serve this result only for `/` on the apex in staging. Leave the generic SPA fallback, reader routes, API, and packaged desktop shell unchanged. The extra pathname/query/hash guard prevents a bootstrap heading on legacy links. The existing app replaces the whole main element contents as usual. Nothing changes about the collection catalog, search index, reader JavaScript, audio, or uploaded editions.
+
+`node scripts/test-home-first-content.mjs` checks render and preload decisions for the default English home, Arabic and Urdu settings, reader, search, offline and legacy links. Before publishing, compare cold and warm mobile route traces for homepage, a deep-linked narration, search and Arabic playback. Check the eventual homepage header, language layout and keyboard links; confirm no JavaScript font preload is emitted on the default English root and the Arabic reader still loads its existing font. No production routes are changed by the build.
+
